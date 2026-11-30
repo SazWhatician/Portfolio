@@ -48,6 +48,32 @@ export default function AmbientSound({ scrollProgress = 0 }) {
 
     const initialTarget = computeTargetVolume(scrollProgress);
 
+    // Smooth coalesced volume smoother (prevents mobile audio zipper/tearing)
+    let fadeRaf = null;
+    let fadeTarget = 0;
+    const smoothFadeTo = (target, durationMs = 600) => {
+      fadeTarget = target;
+      if (fadeRaf) cancelAnimationFrame(fadeRaf);
+      const startVol = audio.volume || 0;
+      const startTime = performance.now();
+      const step = (now) => {
+        const currentAudio = audioRef.current;
+        if (!currentAudio) return;
+        const elapsed = Math.min(1, (now - startTime) / Math.max(1, durationMs));
+        const eased = 1 - Math.pow(1 - elapsed, 3);
+        const nextVol = Math.max(0, Math.min(1, startVol + (fadeTarget - startVol) * eased));
+        if (Math.abs(currentAudio.volume - nextVol) >= 0.008 || elapsed >= 1) {
+          currentAudio.volume = elapsed >= 1 ? fadeTarget : nextVol;
+        }
+        if (elapsed < 1) {
+          fadeRaf = requestAnimationFrame(step);
+        } else {
+          fadeRaf = null;
+        }
+      };
+      fadeRaf = requestAnimationFrame(step);
+    };
+
     // Attempt initial play
     const tryPlay = () => {
       audio
@@ -55,17 +81,7 @@ export default function AmbientSound({ scrollProgress = 0 }) {
         .then(() => {
           setIsPlaying(true);
           setUserInteracted(true);
-          // Smooth fade in to initial target
-          let v = 0;
-          const fadeInterval = setInterval(() => {
-            v += 0.05;
-            if (v >= initialTarget) {
-              if (audioRef.current) audioRef.current.volume = initialTarget;
-              clearInterval(fadeInterval);
-            } else {
-              if (audioRef.current) audioRef.current.volume = v;
-            }
-          }, 30);
+          smoothFadeTo(initialTarget, 550);
         })
         .catch(() => {
           // Browser blocked autoplay without user gesture
@@ -75,33 +91,46 @@ export default function AmbientSound({ scrollProgress = 0 }) {
 
     tryPlay();
 
-    // Fallback on first user gesture (click, scroll, keypress, touch)
+    // Fallback on first user gesture (click, keypress, touch)
+    let firstGestureDone = false;
     const handleFirstGesture = () => {
+      if (firstGestureDone) return;
+      firstGestureDone = true;
+      window.removeEventListener("pointerdown", handleFirstGesture);
+      window.removeEventListener("keydown", handleFirstGesture);
+      window.removeEventListener("touchstart", handleFirstGesture);
+
       if (audioRef.current) {
         setUserInteracted(true);
-        const target = computeTargetVolume(scrollProgress);
+        const liveProgress =
+          typeof window !== "undefined" && typeof window.__portfolioScrollProgress === "number"
+            ? window.__portfolioScrollProgress
+            : scrollProgress;
+        const target = computeTargetVolume(liveProgress);
         audioRef.current
           .play()
           .then(() => {
             setIsPlaying(true);
-            let v = audioRef.current.volume;
-            const fadeInterval = setInterval(() => {
-              v += 0.05;
-              if (v >= target) {
-                if (audioRef.current) audioRef.current.volume = target;
-                clearInterval(fadeInterval);
-              } else {
-                if (audioRef.current) audioRef.current.volume = v;
-              }
-            }, 30);
+            smoothFadeTo(target, 550);
           })
           .catch(() => {});
       }
-      window.removeEventListener("pointerdown", handleFirstGesture);
-      window.removeEventListener("keydown", handleFirstGesture);
-      window.removeEventListener("wheel", handleFirstGesture);
-      window.removeEventListener("touchstart", handleFirstGesture);
     };
+
+    const handleVisibility = () => {
+      const currentAudio = audioRef.current;
+      if (!currentAudio) return;
+      if (document.hidden) {
+        if (!currentAudio.paused) {
+          currentAudio._pausedByVisibility = true;
+          currentAudio.pause();
+        }
+      } else if (currentAudio._pausedByVisibility && !currentAudio._isMuted) {
+        currentAudio._pausedByVisibility = false;
+        currentAudio.play().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", handleVisibility);
 
     window.addEventListener("pointerdown", handleFirstGesture, { passive: true });
     window.addEventListener("keydown", handleFirstGesture, { passive: true });
@@ -109,6 +138,8 @@ export default function AmbientSound({ scrollProgress = 0 }) {
     window.addEventListener("touchstart", handleFirstGesture, { passive: true });
 
     return () => {
+      if (fadeRaf) cancelAnimationFrame(fadeRaf);
+      document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("pointerdown", handleFirstGesture);
       window.removeEventListener("keydown", handleFirstGesture);
       window.removeEventListener("wheel", handleFirstGesture);
@@ -117,24 +148,64 @@ export default function AmbientSound({ scrollProgress = 0 }) {
     };
   }, []);
 
-  // Update volume based on scrollProgress: 40% at top -> 5% at bottom
+  // Update volume smoothly based on portfolio:scroll (without 60Hz React re-renders)
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
 
     if (isMuted) {
+      audio._isMuted = true;
+      audio.muted = true;
       audio.volume = 0;
       setCurrentVolPercent(0);
       return;
     }
 
-    const targetVolume = computeTargetVolume(scrollProgress);
-    setCurrentVolPercent(Math.round(targetVolume * 100));
-    audio.volume = targetVolume;
+    audio._isMuted = false;
+    audio.muted = false;
 
-    if (audio.paused && userInteracted && !isMuted) {
+    let rafId = null;
+    let lastPctSync = 0;
+    const applyScrollVolume = (progressValue) => {
+      const targetVolume = computeTargetVolume(progressValue);
+      const nextPct = Math.round(targetVolume * 100);
+      const now = performance.now();
+      if (now - lastPctSync > 160) {
+        lastPctSync = now;
+        setCurrentVolPercent((prev) => (prev === nextPct ? prev : nextPct));
+      }
+
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const a = audioRef.current;
+        if (!a || isMuted) return;
+        // Skip tiny volume deltas to keep mobile audio buffers glitch-free
+        if (Math.abs(a.volume - targetVolume) >= 0.01) {
+          a.volume = a.volume + (targetVolume - a.volume) * 0.35;
+        }
+      });
+    };
+
+    const initialProgress =
+      typeof window !== "undefined" && typeof window.__portfolioScrollProgress === "number"
+        ? window.__portfolioScrollProgress
+        : scrollProgress;
+    applyScrollVolume(initialProgress);
+
+    if (audio.paused && userInteracted && !isMuted && !document.hidden) {
       audio.play().then(() => setIsPlaying(true)).catch(() => {});
     }
+
+    const onPortfolioScroll = (e) => {
+      const val = typeof e?.detail === "number" ? e.detail : 0;
+      applyScrollVolume(val);
+    };
+    window.addEventListener("portfolio:scroll", onPortfolioScroll, { passive: true });
+    return () => {
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener("portfolio:scroll", onPortfolioScroll);
+    };
   }, [scrollProgress, isMuted, userInteracted]);
 
   // Switch Track (cycle between tracks)
@@ -147,7 +218,13 @@ export default function AmbientSound({ scrollProgress = 0 }) {
       audio.src = TRACKS[nextIdx].src;
       audio.currentTime = 0;
       if (wasPlaying || userInteracted) {
-        const target = computeTargetVolume(scrollProgress);
+        const liveProgress =
+          typeof window !== "undefined" && typeof window.__portfolioScrollProgress === "number"
+            ? window.__portfolioScrollProgress
+            : scrollProgress;
+        const target = computeTargetVolume(liveProgress);
+        audio._isMuted = false;
+        audio.muted = false;
         audio.volume = target;
         audio
           .play()
@@ -165,10 +242,16 @@ export default function AmbientSound({ scrollProgress = 0 }) {
     const audio = audioRef.current;
     if (!audio) return;
 
-    const targetVolume = computeTargetVolume(scrollProgress);
+    const liveProgress =
+      typeof window !== "undefined" && typeof window.__portfolioScrollProgress === "number"
+        ? window.__portfolioScrollProgress
+        : scrollProgress;
+    const targetVolume = computeTargetVolume(liveProgress);
 
     if (!userInteracted) {
       setUserInteracted(true);
+      audio._isMuted = false;
+      audio.muted = false;
       audio
         .play()
         .then(() => {
@@ -181,6 +264,8 @@ export default function AmbientSound({ scrollProgress = 0 }) {
     }
 
     if (isMuted || audio.paused) {
+      audio._isMuted = false;
+      audio.muted = false;
       setIsMuted(false);
       audio
         .play()
@@ -190,6 +275,8 @@ export default function AmbientSound({ scrollProgress = 0 }) {
         })
         .catch(() => {});
     } else {
+      audio._isMuted = true;
+      audio.muted = true;
       setIsMuted(true);
       audio.pause();
       setIsPlaying(false);
@@ -199,7 +286,7 @@ export default function AmbientSound({ scrollProgress = 0 }) {
   return (
     <aside
       aria-label="Sound control widget"
-      className="fixed top-5 right-5 md:right-8 z-40 select-none"
+      className="fixed top-4 right-4 sm:top-5 md:right-8 z-40 select-none"
     >
       <button
         type="button"
@@ -208,7 +295,7 @@ export default function AmbientSound({ scrollProgress = 0 }) {
           e.preventDefault();
           switchTrack();
         }}
-        className="group relative size-9 sm:size-10 rounded-full bg-white/85 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-900 border border-neutral-200/80 dark:border-slate-700/80 shadow-[0_4px_20px_rgba(0,0,0,0.08)] backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
+        className="group relative size-10 rounded-full bg-white/85 dark:bg-slate-900/85 hover:bg-white dark:hover:bg-slate-900 border border-neutral-200/80 dark:border-slate-700/80 shadow-[0_4px_20px_rgba(0,0,0,0.08)] backdrop-blur-md flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95 cursor-pointer outline-none focus-visible:ring-2 focus-visible:ring-neutral-900"
         title={
           isPlaying && !isMuted
             ? `${currentTrack.title} (Playing) — Click to Mute · Double-click to switch track`
@@ -216,8 +303,8 @@ export default function AmbientSound({ scrollProgress = 0 }) {
         }
         aria-label="Toggle ambient soundtrack"
       >
-        {/* Floating Tooltip badge on hover */}
-        <span className="pointer-events-none absolute right-full mr-3.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-neutral-950/90 dark:bg-slate-950/95 text-[11px] font-mono text-neutral-200 tracking-wider shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-200 backdrop-blur-md border border-white/10 flex items-center gap-1.5">
+        {/* Floating Tooltip badge on hover (desktop only so touch doesn't leave sticky overlays) */}
+        <span className="pointer-events-none hidden md:flex absolute right-full mr-3.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-neutral-950/90 dark:bg-slate-950/95 text-[11px] font-mono text-neutral-200 tracking-wider shadow-xl whitespace-nowrap opacity-0 group-hover:opacity-100 transition-all duration-200 backdrop-blur-md border border-white/10 items-center gap-1.5">
           <Disc3 className={`size-3 text-amber-400 ${isPlaying && !isMuted ? "animate-spin" : ""}`} />
           <span>{currentTrack.title}</span>
           <span className="text-[9px] opacity-60 ml-0.5">2x click to skip</span>

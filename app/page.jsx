@@ -1011,7 +1011,7 @@ function EditorialHeroMasthead({ activeTheme = "sunset", isNight }) {
    MAIN LANDING PAGE
    ============================================================================ */
 export default function Home() {
-  const [scrollProgress, setScrollProgress] = useState(0);
+  const scrollProgressRef = useRef(0);
   const [isShipLoaded, setIsShipLoaded] = useState(false);
   const [isResumeOpen, setIsResumeOpen] = useState(false);
   const [contributions, setContributions] = useState(
@@ -1149,7 +1149,11 @@ export default function Home() {
         scrub: true,
         onUpdate: (self) => {
           const p = self.progress;
-          setScrollProgress(p);
+          scrollProgressRef.current = p;
+          if (typeof window !== "undefined") {
+            window.__portfolioScrollProgress = p;
+            window.dispatchEvent(new CustomEvent("portfolio:scroll", { detail: p }));
+          }
 
           if (topHairlineRef.current) {
             gsap.set(topHairlineRef.current, { scaleX: p });
@@ -1548,7 +1552,7 @@ export default function Home() {
 
       {/* 3D WebGL Cloud Voyager Ship Scene with Dynamic Time-of-Day Theme */}
       <ShipScene
-        scrollProgress={scrollProgress}
+        scrollProgress={scrollProgressRef.current}
         theme={activeTheme}
         onLoaded={() => setIsShipLoaded(true)}
       />
@@ -1567,7 +1571,7 @@ export default function Home() {
       <ArchitecturalGrid />
 
       {/* Ambient Soundtrack Controller */}
-      <AmbientSound scrollProgress={scrollProgress} />
+      <AmbientSound />
 
       {/* Top Hairline Golden-Ratio Scroll Progress Bar */}
       <div className="fixed top-0 left-0 right-0 h-[2px] z-50 pointer-events-none">
@@ -1673,15 +1677,23 @@ export default function Home() {
         </span>
       </aside>
 
-      {/* Atmospheric Background Gradient Vignettes */}
+      {/* Atmospheric Background Gradient Vignettes (Zero-blur radial gradients for fast mobile GPU compositing) */}
       <div className="fixed inset-0 pointer-events-none z-0">
         <div
-          className={`absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[700px] rounded-full blur-[140px] transition-colors duration-1000 ${isNight ? "bg-indigo-900/25" : "bg-[#f4ece1]/40"
-            }`}
+          className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(92vw,760px)] h-[min(92vw,760px)] rounded-full transition-opacity duration-1000"
+          style={{
+            background: isNight
+              ? "radial-gradient(circle, rgba(49,46,129,0.28) 0%, rgba(49,46,129,0) 70%)"
+              : "radial-gradient(circle, rgba(244,236,225,0.65) 0%, rgba(244,236,225,0) 70%)",
+          }}
         />
         <div
-          className={`absolute bottom-1/4 left-1/3 w-[500px] h-[500px] rounded-full blur-[120px] transition-colors duration-1000 ${isNight ? "bg-cyan-950/20" : "bg-[#e8e2d8]/30"
-            }`}
+          className="hidden sm:block absolute bottom-1/4 left-1/3 w-[560px] h-[560px] rounded-full transition-opacity duration-1000"
+          style={{
+            background: isNight
+              ? "radial-gradient(circle, rgba(8,51,68,0.24) 0%, rgba(8,51,68,0) 70%)"
+              : "radial-gradient(circle, rgba(232,226,216,0.45) 0%, rgba(232,226,216,0) 70%)",
+          }}
         />
       </div>
 
@@ -1690,13 +1702,13 @@ export default function Home() {
           ========================================================================= */}
       <section
         id="hero"
-        className="story-section hero-section relative z-20 min-h-screen flex flex-col justify-between px-5 xs:px-6 sm:px-12 lg:px-16 pt-24 sm:pt-28 pb-16 sm:pb-20"
+        className="story-section hero-section relative z-20 min-h-screen min-h-[100dvh] flex flex-col justify-between px-4 xs:px-6 sm:px-12 lg:px-16 pt-24 sm:pt-28 pb-[max(3.5rem,env(safe-area-inset-bottom))] sm:pb-20"
       >
         {/* Top Header Status Row (CV Button Left + Bhubaneswar Telemetry Right) */}
         <div
-          className={`${jetbrains.className} hero-top-bar w-full flex items-center justify-between gap-3 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] transition-colors select-none ${heroMetaInk}`}
+          className={`${jetbrains.className} hero-top-bar w-full flex flex-wrap items-center justify-between gap-x-2 gap-y-2 text-[9px] xs:text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.14em] sm:tracking-[0.22em] transition-colors select-none ${heroMetaInk}`}
         >
-          <div className="flex items-center gap-3 pointer-events-auto">
+          <div className="flex items-center gap-2.5 sm:gap-3 pointer-events-auto">
             <button
               type="button"
               onClick={(e) => {
@@ -1704,7 +1716,7 @@ export default function Home() {
                 setIsResumeOpen(true);
               }}
               onMouseEnter={() => cozyAudio.playHover?.()}
-              className={`group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[10px] sm:text-[11px] font-mono tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm cursor-pointer backdrop-blur-md ${
+              className={`group inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-3.5 py-2 sm:py-1.5 rounded-full border text-[9px] xs:text-[10px] sm:text-[11px] font-mono tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm cursor-pointer backdrop-blur-md ${
                 isNight || activeTheme === "night"
                   ? "bg-white/10 hover:bg-white/20 text-white border-white/25 shadow-indigo-950/40 hover:shadow-[0_0_20px_rgba(199,210,254,0.25)]"
                   : activeTheme === "sunset"
@@ -1726,7 +1738,7 @@ export default function Home() {
             </button>
             <span className={`hidden sm:inline-block text-[10px] font-semibold tracking-[0.25em] ${accentText}`}>Φ 1.618</span>
           </div>
-          <div className="text-[10px] sm:text-[11px] tracking-[0.22em] text-right ml-auto">
+          <div className="text-[9px] xs:text-[10px] sm:text-[11px] tracking-[0.12em] sm:tracking-[0.22em] text-right ml-auto whitespace-nowrap">
             <ScrambleText text="ODISHA 2026 // BHUBANESWAR" triggerOnMount delayMs={380} />
           </div>
         </div>
