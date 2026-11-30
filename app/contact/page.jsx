@@ -53,10 +53,10 @@ const SCRAMBLE_GLYPHS = "ΦΔΩ01618✦·/—ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 const TARGET_EMAIL = "saswatmohanty029@gmail.com";
 
 const DISCIPLINES = [
-  { label: "Spatial Computing & 3D", ratio: [3, 5], code: "3:5 · Φ⁰" },
-  { label: "Kinetic Creative Direction", ratio: [5, 8], code: "5:8 · Φ⁻¹" },
-  { label: "Design Systems Architecture", ratio: [8, 13], code: "8:13 · Φ⁻²" },
-  { label: "General Collaboration", ratio: [2, 3], code: "2:3 · Φ⁻³" },
+  { label: "Agentic AI & LLMs", ratio: [3, 5], code: "3:5 · AGENT" },
+  { label: "Deep Learning & Vision", ratio: [5, 8], code: "5:8 · VISION" },
+  { label: "Full-Stack & FastAPI", ratio: [8, 13], code: "8:13 · STACK" },
+  { label: "General Collaboration", ratio: [2, 3], code: "2:3 · OPEN" },
 ];
 
 function formatFileSize(bytes) {
@@ -636,14 +636,7 @@ export default function ContactPage() {
           { strokeDashoffset: 0, duration: 2.1, ease: "power3.inOut" },
           0.08
         )
-        // 3. Eyebrow badge + top hairline sweep
-        .fromTo(
-          ".contact-eyebrow",
-          { opacity: 0, y: 14 },
-          { opacity: 1, y: 0, duration: 0.75 },
-          0.12
-        )
-        // 4. 3D Perspective Masked Word-Blade Headline Unfurl
+        // 3. 3D Perspective Masked Word-Blade Headline Unfurl
         .fromTo(
           ".contact-word",
           { yPercent: 120, rotateX: -48, opacity: 0 },
@@ -1047,26 +1040,15 @@ export default function ContactPage() {
           </span>
 
           <div className="relative z-10">
-            <div
-              className={`${jetbrains.className} contact-eyebrow inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full border text-[10px] font-medium tracking-[0.26em] uppercase mb-4 sm:mb-5 backdrop-blur-md ${isNight
-                  ? "border-indigo-400/30 bg-slate-950/75 text-indigo-300"
-                  : "border-[#9b3d0b]/25 bg-white/85 text-[#9b3d0b]"
-                }`}
-            >
-              <span className="size-1.5 rounded-full bg-current animate-pulse" />
-              <ScrambleText text="04 / DIRECT SIGNAL · INITIATE DIALOGUE" triggerOnMount delayMs={280} />
-            </div>
-
             <h1
               style={{ perspective: "900px" }}
               className={`text-[2.05rem] xs:text-[2.5rem] sm:text-[3.5rem] md:text-[4.1rem] lg:text-[4.6rem] leading-[1.06] sm:leading-[1.01] mb-5 sm:mb-6 ${isNight ? "text-white" : "text-neutral-950"
                 }`}
             >
               {[
-                { text: "Let's architect", style: "sans" },
-                { text: "something", style: "sans" },
-                { text: "timeless", style: "accent" },
-                { text: "together.", style: "serif" },
+                { text: "Let's build", style: "sans" },
+                { text: "intelligent", style: "accent" },
+                { text: "systems together.", style: "serif" },
               ].map((seg, sIdx, arr) =>
                 seg.text.split(" ").map((word, wIdx, wArr) => {
                   const isLast = sIdx === arr.length - 1 && wIdx === wArr.length - 1;
@@ -1098,7 +1080,7 @@ export default function ContactPage() {
               className={`contact-sub text-[15px] sm:text-[17px] font-normal leading-[1.75] max-w-xl ${isNight ? "text-slate-300" : "text-neutral-600"
                 }`}
             >
-              Transmit project briefs, spatial concepts, or visual references directly from this chamber—live telemetry, zero external mail client required.
+              Reach out for AI/ML engineering roles, agentic AI workflows, or full-stack project collaborations—direct transmission, zero external mail client required.
             </p>
           </div>
         </div>
@@ -1218,9 +1200,9 @@ export default function ContactPage() {
                 <MapPin className={`size-4 shrink-0 mt-0.5 ${accentText}`} />
                 <div>
                   <span className={`${jetbrains.className} block uppercase tracking-[0.22em] text-[9px] opacity-55`}>
-                    Studio Base
+                    Base Location
                   </span>
-                  <span className="font-medium">New Delhi, India · Available Globally</span>
+                  <span className="font-medium">Bhubaneswar, Odisha · Available Globally</span>
                 </div>
               </div>
 
@@ -1231,9 +1213,9 @@ export default function ContactPage() {
                 <div className="flex-1 flex items-center justify-between gap-2">
                   <div>
                     <span className={`${jetbrains.className} block uppercase tracking-[0.22em] text-[9px] opacity-55`}>
-                      Local Studio Meridian
+                      Local Time & Availability
                     </span>
-                    <span className="font-medium">Commissions Open · Q4 2026</span>
+                    <span className="font-medium">Open for Roles & Projects · 2026</span>
                   </div>
                   <span
                     className={`${jetbrains.className} px-2.5 py-1 rounded-lg border text-[10px] tabular-nums font-semibold ${isNight
@@ -1252,9 +1234,9 @@ export default function ContactPage() {
                 <Globe className={`size-4 shrink-0 mt-0.5 ${accentText}`} />
                 <div>
                   <span className={`${jetbrains.className} block uppercase tracking-[0.22em] text-[9px] opacity-55`}>
-                    Direct Dispatch Pipeline
+                    Direct Phone & Dispatch
                   </span>
-                  <span className="font-medium">Encrypted web uplink with media & PDF staging.</span>
+                  <span className="font-medium">+91 7008463068 · Encrypted web uplink</span>
                 </div>
               </div>
             </div>
@@ -1285,7 +1267,7 @@ export default function ContactPage() {
               </a>
 
               <a
-                href="https://linkedin.com"
+                href="https://www.linkedin.com/in/saswat-mohanty-0a4549331/"
                 target="_blank"
                 rel="noopener noreferrer"
                 onMouseEnter={() => cozyAudio.playHover?.(2)}
@@ -1382,7 +1364,7 @@ export default function ContactPage() {
                   {/* GLIDING VERNIER DISCIPLINE SELECTOR */}
                   <div>
                     <label className={`${jetbrains.className} block text-[10px] uppercase tracking-[0.22em] opacity-60 mb-3`}>
-                      01 · Discipline & Harmonic Channel
+                      01 · Engineering Focus & Domain
                     </label>
                     <div ref={disciplineWrapRef} className="relative flex flex-wrap gap-2">
                       {/* Gliding GSAP Vernier Pill */}
@@ -1446,7 +1428,7 @@ export default function ContactPage() {
                           onChange={(e) => handleFieldChange("name", e.target.value)}
                           onFocus={() => handleFieldFocus("name", 1)}
                           onBlur={() => setFocusedField(null)}
-                          placeholder="Elena Rostova / Studio"
+                          placeholder="Name / Organization"
                           className={`w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all font-normal ${inputBase}`}
                         />
                         <span
@@ -1509,7 +1491,7 @@ export default function ContactPage() {
                         onChange={(e) => handleFieldChange("message", e.target.value)}
                         onFocus={() => handleFieldFocus("message", 3)}
                         onBlur={() => setFocusedField(null)}
-                        placeholder="Describe your vision, spatial goals, and target horizon..."
+                        placeholder="Describe your AI/ML project, technical requirements, or role details..."
                         className={`w-full px-4 py-3 rounded-xl border text-sm outline-none transition-all font-normal resize-none ${inputBase}`}
                       />
                       <span
@@ -1708,8 +1690,8 @@ export default function ContactPage() {
 
           <div className={`${jetbrains.className} flex flex-wrap items-center gap-x-4 sm:gap-x-6 gap-y-2 text-[9px] sm:text-[10px] uppercase tracking-[0.2em] sm:tracking-[0.22em] opacity-65`}>
             <span className={`font-semibold opacity-100 ${accentText}`}>Φ 1.61803</span>
-            <span>SPATIAL COMPUTING & INTERFACE DESIGN</span>
-            <span>NEW DELHI, INDIA</span>
+            <span>AI/ML · AGENTIC AI · FULL-STACK</span>
+            <span>BHUBANESWAR, ODISHA, INDIA</span>
           </div>
         </footer>
       </main>
