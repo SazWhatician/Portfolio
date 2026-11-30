@@ -1,7 +1,7 @@
 export const metadata = {
-  title: "Contact — Saswat Mohanty | Spatial Technologist & Director",
+  title: "Contact — Saswat Kumar Mohanty | AI/ML & Full-Stack Engineer",
   description:
-    "Initiate dialogue, project commissions, or creative collaborations with Saswat Mohanty.",
+    "Connect with Saswat Kumar Mohanty in Bhubaneswar, India for AI/ML engineering, Agentic AI systems, or full-stack collaborations.",
 };
 
 export default function ContactLayout({ children }) {

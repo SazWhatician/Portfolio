@@ -810,7 +810,7 @@ export default function ResumeModal({
                   className={`codex-mask text-[11px] font-mono uppercase tracking-[0.22em] ${isNight ? "text-slate-400" : "text-neutral-600"
                     }`}
                 >
-                  Spatial Technologist & Director
+                  AI/ML Developer · Agentic AI · Web
                 </p>
               </div>
             </div>

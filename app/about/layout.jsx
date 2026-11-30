@@ -1,7 +1,7 @@
 export const metadata = {
-  title: "About — Saswat Mohanty | Spatial Technologist & Director",
+  title: "About — Saswat Kumar Mohanty | AI/ML & Agentic AI Engineer",
   description:
-    "Biography, architectural manifesto, technical capabilities, and creative direction by Saswat Mohanty.",
+    "Education, experience, AI/ML & full-stack capabilities, and trajectory of Saswat Kumar Mohanty (VSSUT Burla, iCeipts Technology, CTTC Bhubaneswar).",
 };
 
 export default function AboutLayout({ children }) {

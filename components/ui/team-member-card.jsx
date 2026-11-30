@@ -43,11 +43,11 @@ function buildLogSpiral(cx, cy, maxTheta, a, steps = 120) {
 
 export default function TeamMemberCard({
   position = "left",
-  jobPosition = "Creative Technologist & Spatial Systems",
+  jobPosition = "AI/ML Developer · Agentic AI · Web",
   firstName = "Saswat",
   lastName = "Mohanty",
-  imageUrl = "/placeholder.jpg",
-  description = "Saswat is a creative technologist and systems architect crafting sensory web interfaces, real-time 3D spatial environments, and tactile computing systems.",
+  imageUrl = "/profile.jpg",
+  description = "B.Tech CSE undergraduate at VSSUT Burla (8.47 CGPA) and AI Software Intern engineering agentic AI systems, deep learning vision pipelines, and full-stack web architectures.",
   className,
   ctaHref,
   onCtaClick,
@@ -470,7 +470,7 @@ export default function TeamMemberCard({
                 ref={portraitImgRef}
                 src={imageUrl}
                 alt={fullName}
-                className="h-[114%] w-[108%] -mt-[7%] -ml-[4%] max-w-none object-cover will-change-transform"
+                className="h-[114%] w-[108%] -mt-[7%] -ml-[4%] max-w-none object-cover object-[50%_20%] will-change-transform"
               />
             </div>
           </div>

@@ -9,8 +9,9 @@ const AureaSectioTransition = dynamic(
 );
 
 export const metadata = {
-  title: "Saswat Mohanty — Creative Studio & Digital Design Portfolio",
-  description: "A forward-thinking digital design and brand architecture studio portfolio by Saswat Mohanty.",
+  title: "Saswat Kumar Mohanty — AI/ML, Agentic AI & Full-Stack Portfolio",
+  description:
+    "Portfolio of Saswat Kumar Mohanty — AI/ML Developer, Agentic AI Engineer, and Full-Stack Developer based in Bhubaneswar, Odisha, India.",
 };
 
 export default function RootLayout({ children }) {
