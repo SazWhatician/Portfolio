@@ -3,16 +3,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Cormorant_Garamond } from "next/font/google";
 import gsap from "gsap";
 import { cozyAudio } from "@/lib/cozy-sound";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
+const cormorant = { className: "font-cormorant" };
 
 const PHI = 1.618033988749895;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 137.507764°

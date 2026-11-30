@@ -2,6 +2,22 @@
 @tailwind components;
 @tailwind utilities;
 
+.font-bodoni {
+  font-family: "Bodoni Moda", Georgia, serif;
+}
+
+.font-jakarta {
+  font-family: "Plus Jakarta Sans", "Inter Tight", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.font-jetbrains {
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.font-cormorant {
+  font-family: "Cormorant Garamond", Georgia, serif;
+}
+
 /* ==========================================================================
    NOVASITE DESIGN SYSTEM — CSS STYLESHEET
    Accurately recreated from novasite-oly.webflow.io

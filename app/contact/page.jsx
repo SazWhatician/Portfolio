@@ -1,7 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Bodoni_Moda, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import gsap from "gsap";
 import {
   Mail,
@@ -28,25 +27,9 @@ import { getSystemTimeTheme } from "@/components/ui/time-clock";
 import { useThemeMode } from "@/lib/use-theme-mode";
 import { cozyAudio } from "@/lib/cozy-sound";
 
-const bodoni = Bodoni_Moda({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  display: "swap",
-  adjustFontFallback: false,
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
+const bodoni = { className: "font-bodoni" };
+const jakarta = { className: "font-jakarta" };
+const jetbrains = { className: "font-jetbrains" };
 
 const PHI = 1.618033988749895;
 const SCRAMBLE_GLYPHS = "ΦΔΩ01618✦·/—ABCDEFGHIJKLMNOPQRSTUVWXYZ";

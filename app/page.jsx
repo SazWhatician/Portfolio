@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { Bodoni_Moda, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
@@ -21,25 +20,9 @@ import initialGithubContributions from "@/data/github-contributions.json";
 /* ============================================================================
    ARCHITECTURAL EDITORIAL FONT TRIAD (+ Existing Clash Display)
    ============================================================================ */
-const bodoni = Bodoni_Moda({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  style: ["normal", "italic"],
-  display: "swap",
-  adjustFontFallback: false,
-});
-
-const jakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  display: "swap",
-});
-
-const jetbrains = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  display: "swap",
-});
+const bodoni = { className: "font-bodoni" };
+const jakarta = { className: "font-jakarta" };
+const jetbrains = { className: "font-jetbrains" };
 
 const PHI = 1.618033988749895;
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 137.507764°

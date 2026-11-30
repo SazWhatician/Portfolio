@@ -1,17 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Cormorant_Garamond } from "next/font/google";
 import gsap from "gsap";
 import { ArrowDown, ArrowUpRight, X } from "lucide-react";
 import { cozyAudio } from "@/lib/cozy-sound";
 
-const cormorant = Cormorant_Garamond({
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600"],
-  style: ["normal", "italic"],
-  display: "swap",
-});
+const cormorant = { className: "font-cormorant" };
 
 const PHI = (1 + Math.sqrt(5)) / 2;
 const INV_PHI = 1 / PHI;
