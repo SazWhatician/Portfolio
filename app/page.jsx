@@ -47,9 +47,9 @@ const SCRAMBLE_GLYPHS = "ΦΔΩ01618✦·/—ABCDEFGHIJKLMNOPQRSTUVWXYZ";
 
 const CHAPTERS = [
   { id: "hero", num: "00", label: "Origin" },
-  { id: "mechanics", num: "01", label: "Kinematics" },
-  { id: "convergence", num: "02", label: "Equilibrium" },
-  { id: "synthesis", num: "03", label: "Shaders" },
+  { id: "mechanics", num: "01", label: "Agents" },
+  { id: "convergence", num: "02", label: "Vision" },
+  { id: "synthesis", num: "03", label: "Systems" },
   { id: "showcase", num: "04", label: "Works" },
   { id: "skyline", num: "05", label: "Cadence" },
 ];
@@ -733,7 +733,7 @@ function ShowcaseMicroDiagram({ type, isNight }) {
    - Live Gaussian Proximity Glyph-Wave Physics on Pointer Sweep
    - 4-Theme Contrast Engineering (Always Razor-Legible Over 3D Clouds & Sky)
    ============================================================================ */
-function EditorialHeroMasthead({ activeTheme = "sunset", isNight, onOpenResume }) {
+function EditorialHeroMasthead({ activeTheme = "sunset", isNight }) {
   const wrapRef = useRef(null);
   const firstGlyphRefs = useRef([]);
   const lastGlyphRefs = useRef([]);
@@ -900,51 +900,18 @@ function EditorialHeroMasthead({ activeTheme = "sunset", isNight, onOpenResume }
         style={{ background: palette.scrim }}
       />
 
-      {/* Precision Top Architectural Eyebrow + Coordinates & Get CV Button */}
+      {/* Precision Top Architectural Eyebrow + Coordinates */}
       <div
         style={{ textShadow: palette.subShadow }}
-        className={`${jetbrains.className} hero-exit-meta hero-sub-reveal relative z-10 flex flex-wrap items-center justify-between gap-3 mb-3 sm:mb-4`}
+        className={`${jetbrains.className} hero-exit-meta hero-sub-reveal relative z-10 flex flex-wrap items-center gap-3 mb-3 sm:mb-4`}
       >
-        <div className="flex items-center gap-3">
-          <span className={`hero-couture-rule block h-[2px] w-9 sm:w-12 origin-left ${palette.ruleBg}`} />
-          <span className={`text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em] ${palette.subInk}`}>
-            <ScrambleText text="MONOGRAPH // EDITION XXVI" triggerOnMount delayMs={420} />
-          </span>
-          <span className={`hidden sm:inline-block text-[10px] tracking-[0.22em] opacity-75 ${palette.accentText}`}>
-            [28.61°N · 77.20°E]
-          </span>
-        </div>
-
-        {/* Get CV / Resume Interactive Pill Button - positioned directly above Saswat Mohanty */}
-        {onOpenResume && (
-          <button
-            type="button"
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenResume();
-            }}
-            onMouseEnter={() => cozyAudio.playHover?.()}
-            className={`group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[11px] font-mono tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm cursor-pointer ${
-              isNight || activeTheme === "night"
-                ? "bg-white/10 hover:bg-white/20 text-white border-white/25 shadow-indigo-950/40 hover:shadow-[0_0_20px_rgba(199,210,254,0.25)]"
-                : activeTheme === "sunset"
-                  ? "bg-[#fff8ee]/90 hover:bg-white text-[#110905] border-[#9b3d0b]/40 shadow-[#9b3d0b]/10 hover:shadow-[0_0_20px_rgba(155,61,11,0.2)]"
-                  : "bg-white/90 hover:bg-white text-neutral-900 border-neutral-300 shadow-neutral-900/5 hover:border-neutral-900 hover:shadow-[0_0_15px_rgba(0,0,0,0.1)]"
-            }`}
-            title="Open and download curriculum vitae / resume"
-          >
-            <FileText className={`size-3.5 ${isNight ? "text-amber-300" : "text-amber-600"}`} />
-            <span className="font-semibold uppercase tracking-widest text-[10px]">Get CV / Resume</span>
-            <span
-              className={`text-[9px] px-1.5 py-0.2 rounded-full border opacity-75 font-mono ${
-                isNight ? "border-white/20 text-indigo-200" : "border-black/20 text-neutral-600"
-              }`}
-            >
-              PDF
-            </span>
-            <ArrowUpRight className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 opacity-70" />
-          </button>
-        )}
+        <span className={`hero-couture-rule block h-[2px] w-9 sm:w-12 origin-left ${palette.ruleBg}`} />
+        <span className={`text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.32em] ${palette.subInk}`}>
+          <ScrambleText text="AI/ML // EDITION XXVI" triggerOnMount delayMs={420} />
+        </span>
+        <span className={`hidden sm:inline-block text-[10px] tracking-[0.22em] opacity-75 ${palette.accentText}`}>
+          [20.29°N · 85.82°E]
+        </span>
       </div>
 
       {/* MONUMENTAL MIXED-TYPEFACE MASTHEAD */}
@@ -1001,7 +968,7 @@ function EditorialHeroMasthead({ activeTheme = "sunset", isNight, onOpenResume }
               </span>
             </span>
             <span className={`text-[9px] uppercase tracking-[0.26em] ${palette.mutedInk}`}>
-              CREATIVE ENGINEER
+              AI / ML DEVELOPER
             </span>
           </span>
         </span>
@@ -1046,11 +1013,11 @@ function EditorialHeroMasthead({ activeTheme = "sunset", isNight, onOpenResume }
         <div
           className={`${jetbrains.className} flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-[10px] sm:text-[11px] font-medium tracking-[0.22em] uppercase ${palette.subInk}`}
         >
-          <ScrambleText text="SPATIAL COMPUTING" triggerOnMount delayMs={620} />
+          <ScrambleText text="AI / ML ENGINEERING" triggerOnMount delayMs={620} />
           <span className={`text-[9px] ${palette.accentText}`}>✦</span>
-          <ScrambleText text="INTERACTIVE SYSTEMS" triggerOnMount delayMs={780} />
+          <ScrambleText text="AGENTIC AI" triggerOnMount delayMs={780} />
           <span className={`text-[9px] ${palette.accentText}`}>✦</span>
-          <ScrambleText text="WEBGL DIRECTION" triggerOnMount delayMs={940} />
+          <ScrambleText text="FULL-STACK WEB" triggerOnMount delayMs={940} />
         </div>
       </div>
     </div>
@@ -1742,16 +1709,42 @@ export default function Home() {
         id="hero"
         className="story-section hero-section relative z-20 min-h-screen flex flex-col justify-between px-5 xs:px-6 sm:px-12 lg:px-16 pt-24 sm:pt-28 pb-16 sm:pb-20"
       >
-        {/* Top Header Status Row (Crisp High-Contrast Telemetry) */}
+        {/* Top Header Status Row (CV Button Left + Bhubaneswar Telemetry Right) */}
         <div
-          className={`${jetbrains.className} hero-top-bar w-full flex items-center justify-between text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] transition-colors select-none ${heroMetaInk}`}
+          className={`${jetbrains.className} hero-top-bar w-full flex items-center justify-between gap-3 text-[10px] sm:text-[11px] font-medium uppercase tracking-[0.22em] transition-colors select-none ${heroMetaInk}`}
         >
-          <div className="hidden sm:flex items-center gap-3">
-            <ScrambleText text="SPATIAL SYSTEMS & MOTION" triggerOnMount delayMs={260} />
-            <span className={`text-[10px] font-semibold tracking-[0.25em] ${accentText}`}>Φ 1.618</span>
+          <div className="flex items-center gap-3 pointer-events-auto">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setIsResumeOpen(true);
+              }}
+              onMouseEnter={() => cozyAudio.playHover?.()}
+              className={`group inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border text-[10px] sm:text-[11px] font-mono tracking-wider transition-all duration-300 hover:scale-105 active:scale-95 shadow-sm cursor-pointer backdrop-blur-md ${
+                isNight || activeTheme === "night"
+                  ? "bg-white/10 hover:bg-white/20 text-white border-white/25 shadow-indigo-950/40 hover:shadow-[0_0_20px_rgba(199,210,254,0.25)]"
+                  : activeTheme === "sunset"
+                    ? "bg-[#fff8ee]/90 hover:bg-white text-[#110905] border-[#9b3d0b]/40 shadow-[#9b3d0b]/10 hover:shadow-[0_0_20px_rgba(155,61,11,0.2)]"
+                    : "bg-white/90 hover:bg-white text-neutral-900 border-neutral-300 shadow-neutral-900/5 hover:border-neutral-900 hover:shadow-[0_0_15px_rgba(0,0,0,0.1)]"
+              }`}
+              title="Open and download curriculum vitae / resume"
+            >
+              <FileText className={`size-3.5 ${isNight ? "text-amber-300" : "text-amber-600"}`} />
+              <span className="font-semibold uppercase tracking-widest text-[10px]">Get CV / Resume</span>
+              <span
+                className={`text-[9px] px-1.5 py-0.2 rounded-full border opacity-75 font-mono ${
+                  isNight ? "border-white/20 text-indigo-200" : "border-black/20 text-neutral-600"
+                }`}
+              >
+                PDF
+              </span>
+              <ArrowUpRight className="size-3 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 opacity-70" />
+            </button>
+            <span className={`hidden sm:inline-block text-[10px] font-semibold tracking-[0.25em] ${accentText}`}>Φ 1.618</span>
           </div>
           <div className="text-[10px] sm:text-[11px] tracking-[0.22em] text-right ml-auto">
-            <ScrambleText text="STUDIO 2026 // NEW DELHI" triggerOnMount delayMs={380} />
+            <ScrambleText text="ODISHA 2026 // BHUBANESWAR" triggerOnMount delayMs={380} />
           </div>
         </div>
 
@@ -1763,7 +1756,6 @@ export default function Home() {
           <EditorialHeroMasthead
             activeTheme={activeTheme}
             isNight={isNight}
-            onOpenResume={() => setIsResumeOpen(true)}
           />
 
           {/* BOTTOM RIGHT: GOLDEN SPIRAL SCROLL PENDULUM */}
@@ -1832,10 +1824,10 @@ export default function Home() {
             <div className="relative z-10">
               <div className={`${jetbrains.className} reveal-badge flex items-center justify-between mb-5`}>
                 <span className={`text-[11px] font-medium uppercase tracking-[0.24em] ${accentText}`}>
-                  <ScrambleText text="01 / KINEMATICS & CLASSICAL FORM" />
+                  <ScrambleText text="01 / AGENTIC AI & ORCHESTRATION" />
                 </span>
                 <span className={`text-[10px] tracking-[0.24em] ${isNight ? "text-slate-400" : "text-neutral-500"}`}>
-                  RATIO 1 : 1.618
+                  MCP · RAG · LLMS
                 </span>
               </div>
 
@@ -1846,8 +1838,8 @@ export default function Home() {
                   }`}
                 accentClass={accentText}
                 segments={[
-                  { text: "Four Concentric", style: "sans" },
-                  { text: "Orbital Vectors", style: "accent" },
+                  { text: "Autonomous", style: "sans" },
+                  { text: "Agentic Systems", style: "accent" },
                 ]}
               />
 
@@ -1856,9 +1848,9 @@ export default function Home() {
               {/* Swiss Marginalia Two-Column Text Layout */}
               <div className="grid grid-cols-1 sm:grid-cols-[0.38fr_1fr] gap-5 sm:gap-7 items-start">
                 <div className={`${jetbrains.className} reveal-card flex sm:flex-col gap-3 sm:gap-2 text-[10px] uppercase tracking-[0.2em]`}>
-                  <span className={accentText}>AXIS // KEPLER</span>
-                  <span className={isNight ? "text-slate-400" : "text-neutral-500"}>60 FPS · WEBGL</span>
-                  <span className={isNight ? "text-slate-400" : "text-neutral-500"}>Φ⁰ → Φ⁻³</span>
+                  <span className={accentText}>CORE // AGENTIC</span>
+                  <span className={isNight ? "text-slate-400" : "text-neutral-500"}>MCP · DOCKER · REDIS</span>
+                  <span className={isNight ? "text-slate-400" : "text-neutral-500"}>ICEIPTS · VSSUT</span>
                 </div>
 
                 <p
@@ -1870,7 +1862,7 @@ export default function Home() {
                   >
                     E
                   </span>
-                  ngineered to maintain absolute dimensional equilibrium. Blending classical sculptural heritage with real-time WebGL rendering, architectural topography rotates seamlessly in responsive 3D space.
+                  ngineered production agentic platforms spanning automated meeting crawler bots and live forensic proctoring in OCULUS to autonomous full-stack runtime debugging with Dr. Debug via MCP.
                 </p>
               </div>
             </div>
@@ -1912,7 +1904,7 @@ export default function Home() {
               <div className={`${jetbrains.className} reveal-badge flex items-center gap-3 mb-4`}>
                 <span className={`h-px w-8 ${isNight ? "bg-indigo-400/50" : "bg-[#9b3d0b]/50"}`} />
                 <span className={`text-[11px] font-medium uppercase tracking-[0.26em] ${accentText}`}>
-                  <ScrambleText text="02 / EQUILIBRIUM & HERITAGE" />
+                  <ScrambleText text="02 / DEEP LEARNING & COMPUTER VISION" />
                 </span>
                 <span className={`h-px w-8 ${isNight ? "bg-indigo-400/50" : "bg-[#9b3d0b]/50"}`} />
               </div>
@@ -1924,9 +1916,9 @@ export default function Home() {
                   }`}
                 accentClass={accentText}
                 segments={[
-                  { text: "Optical", style: "serif" },
-                  { text: "Quartz Crystal", style: "sans" },
-                  { text: "Resonance", style: "accent" },
+                  { text: "Neural", style: "serif" },
+                  { text: "Diagnostic", style: "sans" },
+                  { text: "Precision", style: "accent" },
                 ]}
               />
 
@@ -1935,14 +1927,14 @@ export default function Home() {
                 className={`${bodoni.className} reveal-text text-xl sm:text-2xl italic font-normal leading-relaxed mb-3 max-w-2xl ${isNight ? "text-indigo-100/95" : "text-neutral-900"
                   }`}
               >
-                “At the epicenter lies high-renaissance digital craftsmanship.”
+                “Transforming raw visual telemetry, medical scans, and speech into reliable inference.”
               </p>
 
               <p
                 className={`reveal-text text-sm sm:text-[15.5px] font-normal leading-[1.8] mb-9 max-w-xl ${isNight ? "text-slate-300" : "text-neutral-600"
                   }`}
               >
-                High-precision sculptural topology merges with dynamic atmospheric lighting and calibrated camera perspective controls.
+                Combining PyTorch & TensorFlow ensemble CNNs, Mediapipe iris tracking, OCR extraction, and vector search into calibrated AI applications.
               </p>
 
               {/* Symmetrical 3-Column Spec Bar */}
@@ -1953,9 +1945,9 @@ export default function Home() {
                   }`}
               >
                 {[
-                  { n: "I", title: "Photogrammetry", sub: "Sub-millimeter Mesh" },
-                  { n: "II", title: "Sub-Surface", sub: "Specular Dispersion" },
-                  { n: "III", title: "Frictionless", sub: "Damped Orbit Physics" },
+                  { n: "I", title: "MedScan AI", sub: "0.9609 AUROC Ensemble" },
+                  { n: "II", title: "OCULUS", sub: "Gaze & Acoustic Forensics" },
+                  { n: "III", title: "Polaris", sub: "Qdrant RAG & OCR Engine" },
                 ].map((spec) => (
                   <div key={spec.n} className="reveal-card px-4 flex flex-col items-center">
                     <span className={`${bodoni.className} italic text-lg leading-none mb-1 ${accentText}`}>
@@ -2011,10 +2003,10 @@ export default function Home() {
             <div className="relative z-10">
               <div className={`${jetbrains.className} reveal-badge flex items-center justify-between mb-5`}>
                 <span className={`text-[11px] font-medium uppercase tracking-[0.24em] ${accentText}`}>
-                  <ScrambleText text="03 / SHADERS & MATERIALS" />
+                  <ScrambleText text="03 / FULL-STACK & BACKEND SYSTEMS" />
                 </span>
                 <span className={`text-[10px] tracking-[0.24em] ${isNight ? "text-slate-400" : "text-neutral-500"}`}>
-                  Φ⁻¹ · FRESNEL
+                  FASTAPI · NEXT.JS
                 </span>
               </div>
 
@@ -2025,8 +2017,8 @@ export default function Home() {
                   }`}
                 accentClass={accentText}
                 segments={[
-                  { text: "Physically-Based", style: "sans" },
-                  { text: "Interactive Shaders", style: "accent" },
+                  { text: "Production-Grade", style: "sans" },
+                  { text: "Full-Stack Architecture", style: "accent" },
                 ]}
               />
 
@@ -2034,15 +2026,15 @@ export default function Home() {
                 className={`reveal-text text-[14.5px] sm:text-[15.5px] font-normal leading-[1.78] mb-7 ${isNight ? "text-slate-300" : "text-neutral-700"
                   }`}
               >
-                Merging volumetric brushstroke geometry with modern real-time lighting. Every rim highlight, woven cloud texture, and atmospheric depth computes dynamically against shifting lighting environments.
+                Architecting resilient ML inference services, real-time Redis & WebSocket pipelines, PostgreSQL schemas, and responsive GSAP/Next.js frontends containerized cleanly with Docker.
               </p>
 
               {/* Interactive Hover-Sweep Technical Spec Rows */}
               <ul className={`divide-y border-t ${isNight ? "divide-slate-800 border-slate-800" : "divide-neutral-900/10 border-neutral-900/12"}`}>
                 {[
-                  { num: "01", tag: "VOLUMETRIC", label: "3D Volumetric Cloud Depth Reconstruction" },
-                  { num: "02", tag: "ACES · PBR", label: "Real-Time Material Pipeline & Tone Mapping" },
-                  { num: "03", tag: "ADAPTIVE", label: "Responsive Coordinate Mapping Across Viewports" },
+                  { num: "01", tag: "FASTAPI · DOCKER", label: "Asynchronous ML Inference & Worker Pipelines" },
+                  { num: "02", tag: "QDRANT · PGSQL", label: "Hybrid Vector Retrieval & Persistent Storage" },
+                  { num: "03", tag: "REACT · GSAP", label: "Kinetic Web Interfaces & Live Observability" },
                 ].map((row) => (
                   <li
                     key={row.num}
@@ -2084,7 +2076,7 @@ export default function Home() {
           <div className={`${jetbrains.className} reveal-badge flex items-center gap-3 mb-4`}>
             <span className={`h-px w-8 ${isNight ? "bg-indigo-400/50" : "bg-[#9b3d0b]/50"}`} />
             <span className={`text-[11px] font-medium uppercase tracking-[0.26em] ${accentText}`}>
-              <ScrambleText text="04 / SELECTED ARCHIVE" />
+              <ScrambleText text="04 / FEATURED SYSTEMS" />
             </span>
             <span className={`h-px w-8 ${isNight ? "bg-indigo-400/50" : "bg-[#9b3d0b]/50"}`} />
           </div>
@@ -2094,9 +2086,9 @@ export default function Home() {
               }`}
             accentClass={accentText}
             segments={[
-              { text: "Explorations in", style: "sans" },
-              { text: "Physical & Digital", style: "accent" },
-              { text: "Form", style: "serif" },
+              { text: "Engineered for", style: "sans" },
+              { text: "Intelligence &", style: "accent" },
+              { text: "Scale", style: "serif" },
             ]}
           />
 
@@ -2104,7 +2096,7 @@ export default function Home() {
             className={`reveal-text text-sm sm:text-base md:text-[17px] font-normal leading-[1.75] mb-9 max-w-2xl ${isNight ? "text-slate-300" : "text-neutral-600"
               }`}
           >
-            A curated monograph of spatial computing interfaces, typographic systems, and generative WebGL installations engineered for visionary studios.
+            Flagship AI/ML platforms, MCP debugging agents, ensemble diagnostics, and full-stack web architectures shipped across production and research.
           </p>
 
           {/* Scroll-Velocity-Skewed Architectural Typographic Ribbon */}
@@ -2123,19 +2115,19 @@ export default function Home() {
               {[0, 1].map((dup) => (
                 <div key={dup} className="flex items-center gap-8">
                   <span className={`${jetbrains.className} text-[10px] uppercase tracking-[0.28em]`}>
-                    GOLDEN RATIO 1.618
+                    PYTORCH & TENSORFLOW
                   </span>
                   <span className={accentText}>✦</span>
-                  <span className={`${bodoni.className} italic text-base`}>Spatial Computing</span>
+                  <span className={`${bodoni.className} italic text-base`}>Agentic AI</span>
                   <span className={accentText}>✦</span>
                   <span className={`${jetbrains.className} text-[10px] uppercase tracking-[0.28em]`}>
-                    REAL-TIME SHADERS
+                    FASTAPI · NEXT.JS · DOCKER
                   </span>
                   <span className={accentText}>✦</span>
-                  <span className={`${bodoni.className} italic text-base`}>Editorial Motion</span>
+                  <span className={`${bodoni.className} italic text-base`}>Computer Vision</span>
                   <span className={accentText}>✦</span>
                   <span className={`${jetbrains.className} text-[10px] uppercase tracking-[0.28em]`}>
-                    08 SELECTED WORKS
+                    05 FLAGSHIP PROJECTS
                   </span>
                   <span className={accentText}>✦</span>
                 </div>
@@ -2163,7 +2155,7 @@ export default function Home() {
             </svg>
 
             <div className="grid grid-cols-1 lg:grid-cols-[1.618fr_1fr] gap-4 lg:gap-5 w-full lg:min-h-[420px]">
-              {/* CARD 01: Vellin Studio */}
+              {/* CARD 01: OCULUS */}
               <Link
                 href="/projects"
                 onMouseMove={(e) => handleCardMove(e, true)}
@@ -2195,10 +2187,10 @@ export default function Home() {
 
                 <div className={`${jetbrains.className} relative z-10 flex items-center justify-between`}>
                   <span className={`text-[10px] uppercase tracking-[0.22em] ${accentText}`}>
-                    01 / SPATIAL INTERFACE
+                    01 / MULTIMODAL AI FORENSICS
                   </span>
                   <span className={`text-[10px] ${isNight ? "text-slate-400" : "text-neutral-500"}`}>
-                    Φ² · 61.8%
+                    REDIS · MEDIAPIPE
                   </span>
                 </div>
 
@@ -2209,9 +2201,9 @@ export default function Home() {
                 <div className="relative z-10 flex items-end justify-between pt-4 border-t border-current/12">
                   <div>
                     <span className="font-['Clash_Display',sans-serif] text-2xl sm:text-3xl font-semibold tracking-tight">
-                      Vellin{" "}
+                      OCULUS{" "}
                       <span className={`${bodoni.className} italic font-medium ${accentText}`}>
-                        Studio
+                        Engine
                       </span>
                     </span>
                   </div>
@@ -2226,7 +2218,7 @@ export default function Home() {
 
               {/* RIGHT 38.2% COLUMN */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 lg:grid-rows-[1.618fr_1fr] gap-4 lg:gap-5">
-                {/* CARD 02: Aura Spatial */}
+                {/* CARD 02: Dr. Debug */}
                 <Link
                   href="/projects"
                   onMouseMove={(e) => handleCardMove(e, true)}
@@ -2244,10 +2236,10 @@ export default function Home() {
                 >
                   <div className={`${jetbrains.className} flex items-center justify-between`}>
                     <span className={`text-[10px] uppercase tracking-[0.2em] ${accentText}`}>
-                      02 / SOUND ARCHITECTURE
+                      02 / AUTONOMOUS MCP AGENT
                     </span>
                     <span className={`text-[10px] ${isNight ? "text-slate-400" : "text-neutral-500"}`}>
-                      3 : 5
+                      TS · DOCKER
                     </span>
                   </div>
 
@@ -2257,9 +2249,9 @@ export default function Home() {
 
                   <div className="flex items-center justify-between pt-3 border-t border-current/12">
                     <span className="font-['Clash_Display',sans-serif] text-xl font-semibold">
-                      Aura{" "}
+                      Dr.{" "}
                       <span className={`${bodoni.className} italic font-medium ${accentText}`}>
-                        Spatial
+                        Debug
                       </span>
                     </span>
                     <span className={`${jetbrains.className} text-xs opacity-65 group-hover:opacity-100 transition-opacity`}>
@@ -2268,7 +2260,7 @@ export default function Home() {
                   </div>
                 </Link>
 
-                {/* CARD 03: Kroma System */}
+                {/* CARD 03: MedScan AI */}
                 <Link
                   href="/projects"
                   onMouseMove={(e) => handleCardMove(e, true)}
@@ -2287,12 +2279,12 @@ export default function Home() {
                   <div className="flex items-center justify-between gap-3">
                     <div>
                       <span className={`${jetbrains.className} text-[10px] uppercase tracking-[0.2em] block mb-1 ${accentText}`}>
-                        03 / GENERATIVE SYSTEM
+                        03 / MEDICAL ENSEMBLE (0.9609 AUROC)
                       </span>
                       <span className="font-['Clash_Display',sans-serif] text-xl font-semibold block">
-                        Kroma{" "}
+                        MedScan{" "}
                         <span className={`${bodoni.className} italic font-medium ${accentText}`}>
-                          System
+                          AI
                         </span>
                       </span>
                     </div>
@@ -2317,7 +2309,7 @@ export default function Home() {
                   }`}
               >
                 <span>Explore Selected Works</span>
-                <span className={`${jetbrains.className} text-[11px] opacity-65`}>(08)</span>
+                <span className={`${jetbrains.className} text-[11px] opacity-65`}>(05)</span>
                 <span className="relative flex size-4 items-center justify-center overflow-hidden">
                   <svg
                     width="16"
@@ -2453,8 +2445,8 @@ export default function Home() {
 
               <div className={`${jetbrains.className} flex flex-wrap items-center gap-x-6 gap-y-2 text-[10px] uppercase tracking-[0.22em] ${heroMetaInk}`}>
                 <span className={`font-semibold ${accentText}`}>Φ 1.61803</span>
-                <span>SPATIAL COMPUTING & INTERFACE DESIGN</span>
-                <span>NEW DELHI, INDIA</span>
+                <span>AI/ML · AGENTIC AI · FULL-STACK</span>
+                <span>BHUBANESWAR, INDIA</span>
               </div>
             </div>
           </div>
