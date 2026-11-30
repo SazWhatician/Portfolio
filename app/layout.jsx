@@ -8,6 +8,16 @@ const AureaSectioTransition = dynamic(
   { ssr: false }
 );
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#060a17" },
+  ],
+};
+
 export const metadata = {
   title: "Saswat Kumar Mohanty — AI/ML, Agentic AI & Full-Stack Portfolio",
   description:

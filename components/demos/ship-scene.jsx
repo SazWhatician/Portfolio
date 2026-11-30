@@ -165,6 +165,21 @@ export default function ShipScene({
     scrollTargetRef.current = scrollProgress;
   }, [scrollProgress]);
 
+  // Listen to decoupled scroll events so scrolling never forces 60Hz React re-renders
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (typeof window.__portfolioScrollProgress === "number") {
+      scrollTargetRef.current = window.__portfolioScrollProgress;
+    }
+    const onPortfolioScroll = (e) => {
+      if (typeof e?.detail === "number") {
+        scrollTargetRef.current = e.detail;
+      }
+    };
+    window.addEventListener("portfolio:scroll", onPortfolioScroll, { passive: true });
+    return () => window.removeEventListener("portfolio:scroll", onPortfolioScroll);
+  }, []);
+
   useEffect(() => {
     themeTargetRef.current = theme;
   }, [theme]);
@@ -223,12 +238,16 @@ export default function ShipScene({
     camera.lookAt(0.0, 0.55, 0.0);
 
     // 6. WebGL Renderer
+    const isCoarsePointer = Boolean(
+      window.matchMedia?.("(pointer: coarse)")?.matches || window.innerWidth < 768
+    );
     const renderer = new THREE.WebGLRenderer({
-      antialias: true,
+      antialias: !isCoarsePointer,
       alpha: true,
-      powerPreference: "high-performance",
+      powerPreference: isCoarsePointer ? "default" : "high-performance",
     });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    const maxDpr = isCoarsePointer ? 1.25 : 1.5;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
     renderer.setSize(container.clientWidth, container.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = initialTheme.exposure;
@@ -357,7 +376,9 @@ export default function ShipScene({
 
         // Pre-warm render frame so WebGL shaders compile before loader reveal
         try {
-          renderer.render(scene, camera);
+          if (!document.hidden) {
+        renderer.render(scene, camera);
+      }
         } catch {}
 
         setLoading(false);
@@ -394,18 +415,29 @@ export default function ShipScene({
       }
     }, 4500);
 
-    // 11. Mouse Tracking for Parallax (X axis only)
+    // 11. Mouse Tracking for Parallax (X axis only, skipped on coarse touch devices)
     const handleMouseMove = (e) => {
+      if (isCoarsePointer) return;
       const x = (e.clientX / window.innerWidth) * 2 - 1;
       mousePosRef.current.targetX = x * 0.5;
     };
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-    // 12. Resize Handling
+    // 12. Resize Handling (ignores mobile URL bar height micro-resizes during scroll)
+    let lastResizeW = container.clientWidth;
+    let lastResizeH = container.clientHeight;
     const handleResize = () => {
       if (!container || !renderer || !camera) return;
       const w = container.clientWidth;
       const h = container.clientHeight;
+      if (!w || !h) return;
+      if (Math.abs(w - lastResizeW) < 2 && Math.abs(h - lastResizeH) < 95 && isCoarsePointer) {
+        return;
+      }
+      lastResizeW = w;
+      lastResizeH = h;
+      const nextMaxDpr = w < 768 || isCoarsePointer ? 1.25 : 1.5;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, nextMaxDpr));
       camera.aspect = w / h;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h);
@@ -612,9 +644,12 @@ export default function ShipScene({
       const subT = stageSpan > 0 ? (smoothP - fromStage.p) / stageSpan : 0;
       const easeT = subT < 0.5 ? 4 * subT * subT * subT : 1 - Math.pow(-2 * subT + 2, 3) / 2;
 
-      const targetCam = new THREE.Vector3().lerpVectors(fromStage.cam, toStage.cam, easeT);
-      const targetLook = new THREE.Vector3().lerpVectors(fromStage.lookAt, toStage.lookAt, easeT);
-      const targetFov = (fromStage.fov || 34) + ((toStage.fov || 34) - (fromStage.fov || 34)) * easeT;
+      const targetCam = (flightStages._scratchCam || (flightStages._scratchCam = new THREE.Vector3())).lerpVectors(fromStage.cam, toStage.cam, easeT);
+      const targetLook = (flightStages._scratchLook || (flightStages._scratchLook = new THREE.Vector3())).lerpVectors(fromStage.lookAt, toStage.lookAt, easeT);
+      const baseFov = (fromStage.fov || 34) + ((toStage.fov || 34) - (fromStage.fov || 34)) * easeT;
+      // Portrait mobile screens need slightly wider vertical FOV so the ship wings aren't clipped
+      const portraitBoost = camera.aspect < 0.85 ? Math.min(18, (0.9 - camera.aspect) * 32) : 0;
+      const targetFov = baseFov + portraitBoost;
 
       if (Math.abs(camera.fov - targetFov) > 0.05) {
         camera.fov = targetFov;
@@ -640,7 +675,9 @@ export default function ShipScene({
         motes.rotation.y = elapsedTime * 0.01;
       }
 
-      renderer.render(scene, camera);
+      if (!document.hidden) {
+        renderer.render(scene, camera);
+      }
     };
 
     render();
@@ -659,6 +696,19 @@ export default function ShipScene({
         container.removeChild(renderer.domElement);
       }
       bgTexture.dispose();
+      scene.traverse((obj) => {
+        if (obj.geometry) obj.geometry.dispose();
+        if (obj.material) {
+          const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+          mats.forEach((m) => {
+            if (!m) return;
+            for (const key of Object.keys(m)) {
+              if (m[key] && m[key].isTexture) m[key].dispose();
+            }
+            m.dispose();
+          });
+        }
+      });
       renderer.dispose();
       scene.clear();
     };

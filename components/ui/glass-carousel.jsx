@@ -346,11 +346,20 @@ export function GlassCarousel({
       H = 1,
       dpr = 1,
       PANEL_H = panelHeight;
-    const resize = () => {
-      dpr = Math.min((typeof window !== "undefined" && window.devicePixelRatio) || 1, 2);
-      W = Math.max(1, el.clientWidth);
-      H = Math.max(1, el.clientHeight);
-      PANEL_H = Math.max(120, Math.min(panelHeight, Math.round(H * 0.55)));
+    const resize = (force = false) => {
+      const nextW = Math.max(1, el.clientWidth);
+      const nextH = Math.max(1, el.clientHeight);
+      if (!force && W > 1 && Math.abs(nextW - W) < 2 && Math.abs(nextH - H) < 90 && nextW < 768) {
+        return false;
+      }
+      const rawDpr = (typeof window !== "undefined" && window.devicePixelRatio) || 1;
+      dpr = Math.min(rawDpr, nextW < 768 ? 1.5 : 2);
+      W = nextW;
+      H = nextH;
+      PANEL_H = Math.max(
+        120,
+        Math.min(panelHeight, Math.round(H * (W < 640 ? 0.52 : 0.55))),
+      );
       setCardMetrics({
         w: Math.round(PANEL_H * 1.15 * PANEL_ASPECT),
         h: Math.round(PANEL_H * 1.15),
@@ -384,8 +393,9 @@ export function GlassCarousel({
         0,
       );
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      return true;
     };
-    resize();
+    resize(true);
 
     // ---------- state ----------
     const slot = () => PANEL_ASPECT * PANEL_H + gap;
@@ -658,8 +668,9 @@ export function GlassCarousel({
       focusCb.current?.(true);
       wake();
 
-      // Schedule shift to the left & details reveal after 2 seconds
+      // Schedule shift to the left & details reveal (snappier on mobile viewports)
       if (revealTimer) clearTimeout(revealTimer);
+      const revealDelayMs = W < 768 ? 950 : 2000;
       revealTimer = setTimeout(() => {
         if (!focus.on) return;
         const shift = calcShift(W);
@@ -678,7 +689,7 @@ export function GlassCarousel({
           cozyAudio.playSnap(2, 1);
         } catch {}
         wake();
-      }, 2000);
+      }, revealDelayMs);
     };
     const close = () => {
       if (!focus.on) return;
@@ -905,9 +916,10 @@ export function GlassCarousel({
     cv.addEventListener("pointerleave", onLeave);
     cv.addEventListener("click", onClick);
     const ro = new ResizeObserver(() => {
-      resize();
-      target = scroll = centreOf(nearest(scroll));
-      wake();
+      if (resize(false)) {
+        target = scroll = centreOf(nearest(scroll));
+        wake();
+      }
     });
     ro.observe(el);
     const io = new IntersectionObserver(([en]) => {
@@ -1012,8 +1024,8 @@ export function GlassCarousel({
         View
       </div>
 
-      {/* Sleek Close Button Just Below Isolated Card */}
-      {focused && (
+      {/* Sleek Close Button Just Below Isolated Card (hidden on mobile once overlay card is revealed to prevent button overlap) */}
+      {focused && !(revealed && cardMetrics.screenW < 768) && (
         <div
           className="absolute z-30 pointer-events-auto transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]"
           style={{
@@ -1091,36 +1103,53 @@ export function GlassCarousel({
                   top: "50%",
                   left: "50%",
                   transform: "translate(-50%, -50%)",
-                  width: "calc(100vw - 32px)",
-                  maxHeight: "85vh",
+                  width: "calc(100vw - 24px)",
+                  maxHeight: "min(82dvh, 620px)",
                 }
           }
         >
           <div
-            className={`flex flex-col justify-between h-full backdrop-blur-2xl rounded-3xl p-6 sm:p-8 transition-colors duration-500 overflow-y-auto ${
+            className={`flex flex-col justify-between h-full backdrop-blur-2xl rounded-3xl p-5 sm:p-8 transition-colors duration-500 overflow-y-auto ${
               theme === "night"
-                ? "bg-[#060a17]/90 border border-white/15 text-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)]"
+                ? "bg-[#060a17]/92 border border-white/15 text-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)]"
                 : "bg-white/95 border border-neutral-200/90 text-neutral-900 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)]"
             }`}
           >
             <div>
-              {/* Category & Year */}
+              {/* Category & Year + Mobile Close Button */}
               <div
-                className={`flex items-center justify-between text-xs font-mono uppercase tracking-widest mb-3 ${
+                className={`flex items-center justify-between gap-2 text-xs font-mono uppercase tracking-widest mb-3 ${
                   theme === "night" ? "text-neutral-400" : "text-neutral-400"
                 }`}
               >
-                <div className="flex items-center gap-2">
-                  <span className="size-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                <div className="flex items-center gap-2 min-w-0">
+                  <span className="size-1.5 shrink-0 rounded-full bg-emerald-500 animate-pulse" />
                   <span
-                    className={`font-semibold ${
+                    className={`font-semibold truncate ${
                       theme === "night" ? "text-white" : "text-neutral-900"
                     }`}
                   >
                     {pad(active + 1)} // {current?.category || "SELECTED WORK"}
                   </span>
                 </div>
-                <span>{current?.year || "2026"}</span>
+                <div className="flex items-center gap-2 shrink-0">
+                  <span>{current?.year || "2026"}</span>
+                  <button
+                    type="button"
+                    onClick={() => engine.current?.close()}
+                    aria-label="Close project preview"
+                    className={`md:hidden inline-flex items-center justify-center size-8 rounded-full border transition-colors ${
+                      theme === "night"
+                        ? "bg-white/10 border-white/20 text-white"
+                        : "bg-neutral-100 border-neutral-300 text-neutral-900"
+                    }`}
+                  >
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                      <line x1="18" y1="6" x2="6" y2="18" />
+                      <line x1="6" y1="6" x2="18" y2="18" />
+                    </svg>
+                  </button>
+                </div>
               </div>
 
               {/* Title */}

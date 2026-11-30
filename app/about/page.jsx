@@ -1517,18 +1517,26 @@ export default function AboutPage() {
       <AngelicOphanimCanvas bridgeRef={bridgeRef} />
 
       {/* =========================================================================
-          AMBIENT ARCHITECTURAL STUDIO LIGHT VIGNETTES
+          AMBIENT ARCHITECTURAL STUDIO LIGHT VIGNETTES (Radial gradient, zero blur cost)
           ========================================================================= */}
       <div aria-hidden="true" className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
         <div
-          className={`absolute top-10 left-1/2 -translate-x-1/2 w-[760px] h-[760px] rounded-full blur-[140px] transition-colors duration-700 ${
-            isNight || isEngulfed ? "bg-indigo-950/20" : "bg-[#f7f2eb]/75"
-          }`}
+          className="absolute top-10 left-1/2 -translate-x-1/2 w-[min(95vw,820px)] h-[min(95vw,820px)] rounded-full transition-opacity duration-700"
+          style={{
+            background:
+              isNight || isEngulfed
+                ? "radial-gradient(circle, rgba(30,27,75,0.28) 0%, rgba(30,27,75,0) 70%)"
+                : "radial-gradient(circle, rgba(247,242,235,0.85) 0%, rgba(247,242,235,0) 70%)",
+          }}
         />
         <div
-          className={`absolute bottom-1/4 right-1/4 w-[560px] h-[560px] rounded-full blur-[130px] transition-colors duration-700 ${
-            isNight || isEngulfed ? "bg-amber-500/[0.04]" : "bg-[#ede5d8]/45"
-          }`}
+          className="hidden sm:block absolute bottom-1/4 right-1/4 w-[620px] h-[620px] rounded-full transition-opacity duration-700"
+          style={{
+            background:
+              isNight || isEngulfed
+                ? "radial-gradient(circle, rgba(245,158,11,0.06) 0%, rgba(245,158,11,0) 70%)"
+                : "radial-gradient(circle, rgba(237,229,216,0.55) 0%, rgba(237,229,216,0) 70%)",
+          }}
         />
       </div>
 
@@ -1589,11 +1597,11 @@ export default function AboutPage() {
       </nav>
 
       {/* Floating Ergonomic Controls: Theme Switcher & Sound Chime Toggle */}
-      <div className="fixed top-3.5 right-4 sm:top-5 sm:right-6 z-40 pointer-events-auto flex items-center gap-2">
+      <div className="fixed top-4 right-3 sm:top-5 sm:right-6 z-40 pointer-events-auto flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={toggleTheme}
-          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border transition-all text-xs font-mono shadow-sm backdrop-blur-md cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 size-9 sm:size-auto sm:px-3 sm:py-1.5 rounded-full border transition-all text-xs font-mono shadow-sm backdrop-blur-md cursor-pointer ${
             isNight || isEngulfed
               ? "border-white/15 text-neutral-200 bg-[#090f24]/80 hover:bg-white/15"
               : "border-neutral-200/90 text-neutral-700 bg-white/85 hover:bg-neutral-100 hover:text-black"
@@ -1614,7 +1622,7 @@ export default function AboutPage() {
         <button
           type="button"
           onClick={toggleSound}
-          className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-1.5 rounded-full border transition-all text-xs font-mono shadow-sm backdrop-blur-md cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 size-9 sm:size-auto sm:px-3.5 sm:py-1.5 rounded-full border transition-all text-xs font-mono shadow-sm backdrop-blur-md cursor-pointer ${
             isNight || isEngulfed
               ? "border-white/15 text-neutral-200 bg-[#090f24]/80 hover:bg-white/15"
               : "border-neutral-200/90 text-neutral-700 bg-white/85 hover:bg-neutral-100 hover:text-black"
@@ -2021,7 +2029,7 @@ export default function AboutPage() {
           {/* Inner Sanctuary Content + Integrated Studio Footer */}
           <div
             ref={engulfInnerRef}
-            className="relative z-10 min-h-screen max-w-7xl mx-auto px-8 sm:px-14 lg:px-16 pt-28 pb-10 flex flex-col justify-between gap-12 will-change-transform"
+            className="relative z-10 min-h-screen min-h-[100dvh] max-w-7xl mx-auto px-5 sm:px-14 lg:px-16 pt-24 sm:pt-28 pb-10 flex flex-col justify-between gap-12 will-change-transform"
           >
             {/* Top Sanctuary Telemetry */}
             <div className="flex items-center justify-between text-[11px] font-mono tracking-[0.28em] text-neutral-500 uppercase">

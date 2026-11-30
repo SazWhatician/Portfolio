@@ -755,17 +755,17 @@ export default function ResumeModal({
 
       <div
         ref={frameRef}
-        className={`relative z-20 w-full max-w-6xl h-[92vh] max-h-[860px] border p-1.5 sm:p-2 will-change-transform ${borderCol} ${isNight
+        className={`relative z-20 w-full max-w-6xl h-[92vh] h-[92dvh] max-h-[860px] border p-1.5 sm:p-2 will-change-transform ${borderCol} ${isNight
             ? "bg-[#060913] text-[#f3eee3] shadow-[0_36px_110px_rgba(0,0,0,0.85)]"
             : "bg-[#ede7da] text-[#1c1915] shadow-[0_36px_110px_rgba(24,18,10,0.28)]"
           }`}
       >
         <div className={`relative w-full h-full border grid grid-cols-1 lg:grid-cols-[1fr_1.618fr] overflow-hidden ${borderCol} ${parchmentBg}`}>
-          <aside className={`relative flex flex-col justify-between p-5 sm:p-7 lg:p-8 border-b lg:border-b-0 lg:border-r ${borderCol}`}>
+          <aside className={`relative flex flex-col justify-between p-4 sm:p-6 lg:p-8 border-b lg:border-b-0 lg:border-r ${borderCol}`}>
             <div>
               <div className="flex items-center justify-between gap-3">
                 <div className="overflow-hidden">
-                  <span className={`codex-mask block text-[10px] font-mono uppercase tracking-[0.3em] ${goldText}`}>
+                  <span className={`codex-mask block text-[10px] font-mono uppercase tracking-[0.26em] sm:tracking-[0.3em] ${goldText}`}>
                     De Divina Proportione
                   </span>
                 </div>
@@ -774,34 +774,34 @@ export default function ResumeModal({
                   onClick={handleClose}
                   onMouseEnter={() => cozyAudio.playHover?.()}
                   aria-label="Close resume viewer"
-                  className={`lg:hidden inline-flex items-center gap-1.5 px-2.5 py-1 border text-[10px] font-mono uppercase tracking-[0.2em] cursor-pointer ${borderCol}`}
+                  className={`lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] border text-[10px] font-mono uppercase tracking-[0.2em] cursor-pointer ${borderCol}`}
                 >
                   <X className="size-3.5" />
-                  <span>ESC</span>
+                  <span>Close</span>
                 </button>
               </div>
 
-              <div className={`codex-rule h-px w-full my-4 ${ruleBg}`} />
+              <div className={`codex-rule h-px w-full my-2.5 sm:my-4 ${ruleBg}`} />
 
               <div className="overflow-hidden">
                 <h2
                   id="resume-modal-title"
-                  className="codex-mask flex flex-wrap items-baseline gap-x-3 gap-y-1"
+                  className="codex-mask flex flex-wrap items-baseline gap-x-2.5 sm:gap-x-3 gap-y-1"
                 >
                   <span
-                    className={`${cormorant.className} italic text-4xl sm:text-5xl font-light tracking-tight leading-[0.88]`}
+                    className={`${cormorant.className} italic text-3xl sm:text-5xl font-light tracking-tight leading-[0.88]`}
                   >
                     Saswat
                   </span>
-                  <span className="font-['Clash_Display',sans-serif] text-lg sm:text-xl font-medium uppercase tracking-[0.18em]">
+                  <span className="font-['Clash_Display',sans-serif] text-base sm:text-xl font-medium uppercase tracking-[0.18em]">
                     Mohanty
                   </span>
                 </h2>
               </div>
 
-              <div className="overflow-hidden mt-2.5">
+              <div className="overflow-hidden mt-1.5 sm:mt-2.5">
                 <p
-                  className={`codex-mask text-[11px] font-mono uppercase tracking-[0.22em] ${isNight ? "text-slate-400" : "text-neutral-600"
+                  className={`codex-mask text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] sm:tracking-[0.22em] ${isNight ? "text-slate-400" : "text-neutral-600"
                     }`}
                 >
                   AI/ML Developer · Agentic AI · Web
@@ -941,9 +941,17 @@ export default function ResumeModal({
               </div>
             </div>
 
-            <div className="pt-2.5 px-1 flex items-center justify-between text-[9px] font-mono uppercase tracking-[0.26em] opacity-70">
+            <div className="pt-2 px-1 flex flex-wrap items-center justify-between gap-2 text-[9px] font-mono uppercase tracking-[0.2em] sm:tracking-[0.26em] opacity-80">
               <span className={goldText}>Sectio Aurea · Plate 61.8%</span>
-              <span>Vector Manuscript · Verified CV</span>
+              <a
+                href={pdfUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="lg:hidden underline underline-offset-2 font-semibold"
+              >
+                Open Native PDF Viewer ↗
+              </a>
+              <span className="hidden lg:inline">Vector Manuscript · Verified CV</span>
             </div>
           </section>
         </div>
