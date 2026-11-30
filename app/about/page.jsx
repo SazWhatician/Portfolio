@@ -25,62 +25,70 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5)); // 137.507764°
 const DISCIPLINES = [
   {
     number: "01",
-    title: "Spatial Computing & WebGL",
+    title: "Agentic AI & LLM Orchestration",
     description:
-      "Crafting immersive, real-time 3D spatial viewports that dissolve the boundary between mathematical code and cinematic depth.",
-    technologies: ["Three.js", "WebGL2", "GLSL Shaders", "WebXR", "GLTF Architecture"],
+      "Designing autonomous multi-agent workflows, MCP tool integrations, and Qdrant RAG pipelines with real-time streaming and causal telemetry.",
+    technologies: ["Agentic AI", "RAG", "MCP", "LLMs", "Qdrant", "Redis Streams"],
     diagram: "spatial",
   },
   {
     number: "02",
-    title: "Kinetic Motion Architecture",
+    title: "Deep Learning & Computer Vision",
     description:
-      "Engineering sub-millisecond spring dynamics, non-linear easing curves, and uninterrupted inertial scrolling narratives.",
-    technologies: ["GSAP 3", "ScrollTrigger", "Framer Motion", "Lenis Scroll", "Kinetic Physics"],
+      "Training ensemble CNN & ConvNeXt medical diagnostic classifiers, Mediapipe iris gaze trackers, OCR pipelines, and facial recognition models.",
+    technologies: ["PyTorch", "TensorFlow", "OpenCV", "Mediapipe", "CNN / RNN"],
     diagram: "kinetic",
   },
   {
     number: "03",
-    title: "Tactile Sensory Acoustics",
+    title: "Backend & Inference Systems",
     description:
-      "Modeling physical modal chimes, Euler-Bernoulli beam harmonics, and spatial binaural reverberation with the Web Audio API.",
-    technologies: ["Web Audio API", "DSP Synthesis", "Spatial Panning", "Modal Harmonics"],
+      "Architecting asynchronous FastAPI ML services, Node.js/Express REST APIs, real-time Zoom/Meet/Teams bots, and Dockerized PostgreSQL backends.",
+    technologies: ["FastAPI", "Node.js", "PostgreSQL", "Docker", "Python", "SQL"],
     diagram: "acoustics",
   },
   {
     number: "04",
-    title: "Architectural Frontend Systems",
+    title: "Interactive Web & Motion UI",
     description:
-      "Building resilient, accessible, and high-performance web systems with clean component modularity and precision typography.",
-    technologies: ["Next.js 14", "React 18", "TypeScript", "Tailwind CSS", "Design Systems"],
+      "Engineering responsive React and Next.js interfaces elevated with TypeScript, Tailwind CSS, GSAP choreography, and Three.js visualizations.",
+    technologies: ["React", "Next.js", "TypeScript", "GSAP", "Tailwind CSS", "Three.js"],
     diagram: "systems",
   },
 ];
 
 const CHRONOLOGY = [
   {
+    period: "Apr 2026 — Nov 2026",
+    role: "AI Software Intern — Agentic Systems & Automation",
+    studio: "iCeipts Technology",
+    location: "Bhubaneswar / Remote",
+    highlight:
+      "Engineered an agentic recruitment platform, live video/transcript AI proctoring, WhatsApp RAG agents, and Zoom/Meet/Teams crawler bots across real-time inference pipelines.",
+  },
+  {
+    period: "Dec 2025 — Jan 2026",
+    role: "Winter Intern — AI/ML & Deep Learning",
+    studio: "CTTC, Bhubaneswar",
+    location: "Bhubaneswar, Odisha",
+    highlight:
+      "Applied deep learning models to practical computer vision challenges, focusing on training, evaluation metrics, and designing an AI face detection system.",
+  },
+  {
     period: "2024 — Present",
-    role: "Lead Creative Technologist & Spatial Systems Architect",
-    studio: "Novasite Studio",
-    location: "New Delhi, India",
+    role: "Backend Lead & AI/ML Team Lead",
+    studio: "Enigma Coding Club, VSSUT",
+    location: "Burla, Odisha",
     highlight:
-      "Directing real-time WebGL graphics, spatial interaction topologies, and experimental generative audio architectures.",
+      "Built the official Enigma Club and DevTalk platforms, and led a 6-member team to engineer AEMS (Academic Evaluation and Marks System) with PostgreSQL and GSAP.",
   },
   {
-    period: "2023 — 2024",
-    role: "Senior Interactive Graphics Engineer",
-    studio: "Spatial Continuum Lab",
-    location: "Remote",
+    period: "2023 — 2027",
+    role: "B.Tech in Computer Science & Engineering",
+    studio: "Veer Surendra Sai University of Technology (VSSUT) · CGPA 8.47/10",
+    location: "Burla, Odisha",
     highlight:
-      "Engineered high-performance GLSL shader pipelines, physically based rendering (PBR) scenes, and fluid motion design systems.",
-  },
-  {
-    period: "2022 — 2023",
-    role: "Creative Developer & Computational Designer",
-    studio: "Studio Vanguard",
-    location: "New Delhi, India",
-    highlight:
-      "Spearheaded award-winning digital experiences, generative visual identity systems, and micro-interaction frameworks.",
+      "Core coursework in Data Structures & Algorithms, DBMS, OOP, Statistics & Probability, Data Mining & Data Warehousing, AI/ML, and Operating Systems.",
   },
 ];
 
@@ -1221,7 +1229,8 @@ export default function AboutPage() {
 
       // Metric counters
       gsap.utils.toArray(".metric-value").forEach((el) => {
-        const target = parseInt(el.getAttribute("data-target"), 10);
+        const target = parseFloat(el.getAttribute("data-target"));
+        const decimals = parseInt(el.getAttribute("data-decimals") || "0", 10);
         const suffix = el.getAttribute("data-suffix") || "";
         const pad = el.getAttribute("data-pad") === "true";
         const counter = { val: 0 };
@@ -1231,8 +1240,11 @@ export default function AboutPage() {
           ease: "expo.out",
           scrollTrigger: { trigger: el, start: "top 90%", once: true },
           onUpdate: () => {
-            const v = Math.round(counter.val);
-            el.textContent = `${pad ? String(v).padStart(2, "0") : v}${suffix}`;
+            const text =
+              decimals > 0
+                ? counter.val.toFixed(decimals)
+                : `${pad ? String(Math.round(counter.val)).padStart(2, "0") : Math.round(counter.val)}`;
+            el.textContent = `${text}${suffix}`;
           },
         });
       });
@@ -1654,9 +1666,9 @@ export default function AboutPage() {
             position="left"
             firstName="Saswat"
             lastName="Mohanty"
-            jobPosition="Spatial Technologist & Creative Director"
-            imageUrl="/placeholder.jpg"
-            description="Saswat is an interactive systems designer and creative technologist specializing in real-time WebGL, spatial computing, and physical acoustic interfaces."
+            jobPosition="AI/ML Developer · Agentic AI · Web"
+            imageUrl="/profile.jpg"
+            description="B.Tech CSE undergraduate at VSSUT Burla (8.47 CGPA) and AI Software Intern engineering agentic AI systems, deep learning vision pipelines, and full-stack web architectures."
             ctaHref="/contact"
             isNight={isNight || isEngulfed}
             className="my-4 sm:my-8"
@@ -1684,7 +1696,7 @@ export default function AboutPage() {
                 <h2 className={`heading-reveal font-['Clash_Display',sans-serif] text-3xl sm:text-4xl lg:text-5xl font-semibold tracking-tight leading-[1.08] ${
                   isNight || isEngulfed ? "text-white" : "text-neutral-900"
                 }`}>
-                  Crafting Depth in a Flat Digital World.
+                  Engineering Intelligence That Acts & Explains.
                 </h2>
               </div>
 
@@ -1695,12 +1707,12 @@ export default function AboutPage() {
               isNight || isEngulfed ? "text-neutral-100" : "text-neutral-900"
             }`}>
               <ScrubParagraph
-                text="Modern digital products often surrender to homogeneous templates. My work reclaims the computational canvas as an architectural territory—uniting procedural Three.js geometry, physical resonance, and graphic discipline into seamless interactive journeys."
+                text="Modern software is shifting from static interfaces to reasoning systems. My work bridges deep learning research and production engineering—uniting agentic LLM workflows, computer vision telemetry, and full-stack APIs into resilient applications."
                 isNight={isNight || isEngulfed}
               />
 
               <ScrubParagraph
-                text="From mathematical shader simulations to reactive auditory feedback networks, every experience is calculated to reward human curiosity. Technology should not merely present information; it should evoke atmosphere, weight, and timeless poise."
+                text="From multimodal proctoring engines and autonomous MCP debugging agents to 0.96+ AUROC medical ensembles, every system is built with algorithmic rigor, observability, and practical human utility."
                 isNight={isNight || isEngulfed}
               />
 
@@ -1709,32 +1721,33 @@ export default function AboutPage() {
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-3">
                 <div>
                   <span
-                    data-target="8"
+                    data-target="5"
                     data-suffix="+"
                     data-pad="true"
                     className={`metric-value font-['Clash_Display',sans-serif] text-3xl sm:text-4xl lg:text-5xl font-bold block tabular-nums ${
                       isNight || isEngulfed ? "text-white" : "text-neutral-900"
                     }`}
                   >
-                    08+
+                    05+
                   </span>
                   <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 mt-2 block">
-                    Spatial Projects
+                    Flagship AI Systems
                   </span>
                 </div>
                 <div>
                   <span
-                    data-target="60"
-                    data-suffix=" FPS"
+                    data-target="8.47"
+                    data-decimals="2"
+                    data-suffix=""
                     data-pad="false"
                     className={`metric-value font-['Clash_Display',sans-serif] text-3xl sm:text-4xl lg:text-5xl font-bold block tabular-nums ${
                       isNight || isEngulfed ? "text-white" : "text-neutral-900"
                     }`}
                   >
-                    60 FPS
+                    8.47
                   </span>
                   <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 mt-2 block">
-                    Kinetic Fidelity
+                    B.Tech CSE CGPA
                   </span>
                 </div>
                 <div>
@@ -1749,7 +1762,7 @@ export default function AboutPage() {
                     2026
                   </span>
                   <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 mt-2 block">
-                    Active Studio Era
+                    Active Build Era
                   </span>
                 </div>
               </div>
@@ -1770,12 +1783,12 @@ export default function AboutPage() {
                 <h2 className={`heading-reveal font-['Clash_Display',sans-serif] text-3xl sm:text-4xl font-semibold tracking-tight ${
                   isNight || isEngulfed ? "text-white" : "text-neutral-900"
                 }`}>
-                  Core Engineering & Design Pillars
+                  Core AI & Full-Stack Pillars
                 </h2>
               </div>
             </div>
             <p className="text-xs font-mono text-neutral-400 uppercase tracking-widest">
-              SYSTEMS ARCHITECTURE & CREATIVE TOOLING
+              AGENTIC AI · DEEP LEARNING · FULL-STACK
             </p>
           </div>
 
@@ -1875,7 +1888,7 @@ export default function AboutPage() {
               <h2 className={`heading-reveal font-['Clash_Display',sans-serif] text-3xl sm:text-4xl font-semibold tracking-tight ${
                 isNight || isEngulfed ? "text-white" : "text-neutral-900"
               }`}>
-                Chronicle of Milestones
+                Experience & Education
               </h2>
             </div>
           </div>
@@ -2022,13 +2035,13 @@ export default function AboutPage() {
             <div className="max-w-3xl my-auto">
               <div className="overflow-hidden mb-6">
                 <h2 className="heading-reveal font-['Clash_Display',sans-serif] text-3xl sm:text-5xl lg:text-[3.5rem] font-light tracking-tight leading-[1.08] text-white">
-                  Have an ambitious vision or experimental interface to architect?
+                  Building an ambitious AI product, agentic workflow, or full-stack system?
                 </h2>
               </div>
 
               <p className="text-sm sm:text-base lg:text-lg font-light text-neutral-300 leading-relaxed mb-10 max-w-xl">
-                Currently accepting selective commissions, spatial interface design
-                collaborations, and WebGL creative direction opportunities for 2026.
+                Open to AI/ML engineering roles, agentic system architecture,
+                and full-stack product collaborations across 2026.
               </p>
 
               <div className="flex flex-wrap items-center gap-4">
@@ -2060,7 +2073,7 @@ export default function AboutPage() {
                   className="group inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-neutral-700 text-neutral-200 hover:text-white hover:border-[#e5cca0]/60 transition-colors text-sm font-mono no-underline"
                   onClick={() => cozyAudio.playSnap(4, 1)}
                 >
-                  <span>Browse Selected Works (08)</span>
+                  <span>Browse Selected Works (05)</span>
                   <ArrowUpRight className="size-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </Link>
 
@@ -2078,10 +2091,10 @@ export default function AboutPage() {
 
             {/* Integrated Minimal Studio Footer inside Engulfed Chamber */}
             <footer className="pt-6 border-t border-white/[0.1] flex flex-col sm:flex-row items-center justify-between text-xs font-mono text-neutral-400 gap-4">
-              <div>© 2026 SASWAT MOHANTY. ALL RIGHTS RESERVED.</div>
+              <div>© 2026 SASWAT KUMAR MOHANTY. ALL RIGHTS RESERVED.</div>
               <div className="flex items-center gap-6">
-                <span>SPATIAL COMPUTING & MOTION DIRECTION</span>
-                <span>NEW DELHI, INDIA</span>
+                <span>AI/ML · AGENTIC AI · FULL-STACK</span>
+                <span>BHUBANESWAR, ODISHA, INDIA</span>
               </div>
             </footer>
           </div>
