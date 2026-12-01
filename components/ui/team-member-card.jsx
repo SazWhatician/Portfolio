@@ -47,7 +47,7 @@ export default function TeamMemberCard({
   firstName = "Saswat",
   lastName = "Mohanty",
   imageUrl = "/profile.jpg",
-  description = "B.Tech CSE undergraduate at VSSUT Burla (8.47 CGPA) and AI Software Intern engineering agentic AI systems, deep learning vision pipelines, and full-stack web architectures.",
+  description = "B.Tech CSE (2024–2028) undergraduate at VSSUT Burla (8.47 CGPA) and AI Software Intern engineering agentic AI systems, deep learning vision pipelines, and full-stack web architectures.",
   className,
   ctaHref,
   onCtaClick,

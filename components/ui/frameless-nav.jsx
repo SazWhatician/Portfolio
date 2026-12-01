@@ -463,8 +463,8 @@ export default function FramelessNav({ activeTheme = "sunset", className = "" })
     return 0;
   }, [pathname]);
 
-  const accentHex = isNight ? "#a5b4fc" : "#a6864a";
-  const accentText = isNight ? "text-indigo-300" : "text-[#a6864a]";
+  const accentHex = isNight ? "#a5b4fc" : "#9c7432";
+  const accentText = isNight ? "text-indigo-300" : "text-[#7a561a]";
 
   // Precompute Downward Half-Compass Graduated Ticks (-84° to +84° from straight down)
   // SVG viewBox="0 0 160 80", Pivot at (80, 0)
@@ -1107,18 +1107,18 @@ export default function FramelessNav({ activeTheme = "sunset", className = "" })
                   } ${isHot || isActive
                     ? isNight
                       ? "bg-[#090f24]/95 border-indigo-300/75 text-white shadow-[0_10px_28px_rgba(0,0,0,0.68)]"
-                      : "bg-[#fcfaf5]/96 border-[#a6864a] text-neutral-950 shadow-[0_10px_26px_rgba(17,17,17,0.13)]"
+                      : "bg-[#fcfaf5]/95 border-[#8f6a29] text-neutral-950 shadow-[0_10px_26px_rgba(17,17,17,0.14)]"
                     : isNight
                       ? "bg-[#060a17]/90 border-slate-700/80 text-slate-300 hover:text-white"
-                      : "bg-[#faf8f4]/94 border-neutral-300/85 text-neutral-800 hover:text-neutral-950"
+                      : "bg-[#faf8f4]/95 border-neutral-300 text-neutral-900 hover:text-black"
                   }`}
               >
-                <span className={`font-mono text-[9px] tracking-[0.2em] ${isHot || isActive ? accentText : "opacity-55"}`}>
+                <span className={`font-mono text-[9px] tracking-[0.2em] ${isHot || isActive ? accentText : isNight ? "text-slate-400" : "text-neutral-600"}`}>
                   {route.index}
                 </span>
 
                 <span className="relative block h-4 overflow-hidden leading-4">
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.2em] transition-transform duration-300 group-hover:-translate-y-full">
+                  <span className={`block font-mono text-[10px] font-medium uppercase tracking-[0.2em] transition-transform duration-300 group-hover:-translate-y-full ${isNight ? "" : "text-neutral-950"}`}>
                     {route.label}
                   </span>
                   <span
@@ -1148,7 +1148,7 @@ export default function FramelessNav({ activeTheme = "sunset", className = "" })
           aria-label="Open interactive 360° compass navigation"
           title="Click to Open Compass (C)"
           className={`group pointer-events-auto absolute top-0 left-1/2 -translate-x-1/2 w-[128px] h-[64px] sm:w-[156px] sm:h-[78px] rounded-b-full border-x border-b backdrop-blur-2xl flex items-start justify-center cursor-pointer transition-all duration-500 focus:outline-none ${isNight
-              ? "bg-[#070c1c]/92 border-indigo-400/50 hover:border-indigo-300 shadow-[0_14px_42px_rgba(0,0,0,0.78),inset_0_-8px_22px_rgba(165,180,252,0.12)]"
+              ? "bg-[#070c1c]/95 border-indigo-400/50 hover:border-indigo-300 shadow-[0_14px_42px_rgba(0,0,0,0.78),inset_0_-8px_22px_rgba(165,180,252,0.12)]"
               : "bg-[#fcfaf5]/95 border-[#a6864a]/65 hover:border-[#a6864a] shadow-[0_14px_38px_rgba(17,17,17,0.14),inset_0_-8px_20px_rgba(166,134,74,0.1)]"
             }`}
         >
@@ -1251,18 +1251,19 @@ export default function FramelessNav({ activeTheme = "sunset", className = "" })
           if (e.target === e.currentTarget) toggleFullCompass(false);
         }}
         style={{ visibility: "hidden", pointerEvents: "none" }}
-        className={`fixed inset-0 z-[80] flex items-center justify-center p-4 backdrop-blur-xl transition-colors duration-500 overflow-hidden ${isNight ? "bg-[#040712]/78" : "bg-[#f3eee4]/76"
+        className={`fixed inset-0 z-[80] flex items-center justify-center p-4 backdrop-blur-xl transition-colors duration-500 overflow-hidden ${isNight ? "bg-[#040712]/80" : "bg-[#f3eee4]/85"
           }`}
       >
         {/* Top Floating Escape / Instruction Ribbon */}
         <div
-          className={`absolute top-5 sm:top-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.28em] pointer-events-auto ${isNight ? "text-slate-400" : "text-neutral-600"
+          className={`absolute top-5 sm:top-8 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3 font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.28em] pointer-events-auto whitespace-nowrap ${isNight ? "text-slate-300" : "text-neutral-800"
             }`}
         >
           <span className={accentText}>AUREA ASTROLABE</span>
-          <span className="opacity-35">·</span>
-          <span>SWEEP OR SCROLL TO AIM</span>
-          <span className="opacity-35 hidden sm:inline">·</span>
+          <span className="opacity-45">·</span>
+          <span className="hidden xs:inline">SWEEP OR SCROLL TO AIM</span>
+          <span className="xs:hidden">TAP STATION TO AIM</span>
+          <span className="opacity-45 hidden sm:inline">·</span>
           <button
             type="button"
             onClick={() => toggleFullCompass(false)}
@@ -1279,8 +1280,8 @@ export default function FramelessNav({ activeTheme = "sunset", className = "" })
           onMouseMove={handleFullCompassPointerMove}
           onWheel={handleFullCompassWheel}
           className={`relative size-[min(86vw,74vh,500px)] rounded-full border-[1.5px] flex items-center justify-center select-none will-change-transform z-10 ${isNight
-              ? "bg-[#060a17]/96 border-indigo-400/50 shadow-[0_36px_110px_rgba(0,0,0,0.9),inset_0_0_70px_rgba(129,140,248,0.14)]"
-              : "bg-[#fcfaf5]/97 border-[#a6864a]/65 shadow-[0_36px_100px_rgba(17,17,17,0.22),inset_0_0_65px_rgba(166,134,74,0.12)]"
+              ? "bg-[#060a17]/95 border-indigo-400/50 shadow-[0_36px_110px_rgba(0,0,0,0.9),inset_0_0_70px_rgba(129,140,248,0.14)]"
+              : "bg-[#fcfaf5]/95 border-[#8f6a29]/70 shadow-[0_36px_100px_rgba(17,17,17,0.22),inset_0_0_65px_rgba(166,134,74,0.12)]"
             }`}
         >
           {/* LIVE 60FPS GENERATIVE CELESTIAL CANVAS (Constellations + Morphing 3D/4D Core) */}
@@ -1401,11 +1402,11 @@ export default function FramelessNav({ activeTheme = "sunset", className = "" })
                 onClick={(e) => handleRouteActivate(e, route, true)}
                 className={`astrolabe-station absolute z-20 flex flex-col items-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-2xl border backdrop-blur-md no-underline cursor-pointer transition-all duration-300 ${posClass} ${isFocused
                     ? isNight
-                      ? "bg-[#0c1430]/94 border-indigo-300/80 text-white shadow-[0_10px_30px_rgba(129,140,248,0.28)] scale-105"
-                      : "bg-white/96 border-[#a6864a] text-neutral-950 shadow-[0_10px_28px_rgba(166,134,74,0.24)] scale-105"
+                      ? "bg-[#0c1430]/95 border-indigo-300/80 text-white shadow-[0_10px_30px_rgba(129,140,248,0.28)] scale-105"
+                      : "bg-white/95 border-[#8f6a29] text-neutral-950 shadow-[0_10px_28px_rgba(166,134,74,0.24)] scale-105"
                     : isNight
-                      ? "bg-[#070c1c]/80 border-slate-700/70 text-slate-300 hover:text-white"
-                      : "bg-[#faf8f4]/88 border-neutral-300/80 text-neutral-700 hover:text-black"
+                      ? "bg-[#070c1c]/85 border-slate-700/70 text-slate-200 hover:text-white"
+                      : "bg-[#faf8f4]/95 border-neutral-300 text-neutral-900 hover:text-black"
                   }`}
               >
                 <span className={`font-mono text-[8px] sm:text-[9px] tracking-[0.22em] ${accentText}`}>
@@ -1430,8 +1431,8 @@ export default function FramelessNav({ activeTheme = "sunset", className = "" })
             onClick={(e) => handleRouteActivate(e, focusedOpenRoute, true)}
             title={`Navigate to ${focusedOpenRoute.editorial} (Enter)`}
             className={`group relative z-30 size-24 sm:size-28 rounded-full border-[1.5px] backdrop-blur-md flex flex-col items-center justify-center cursor-pointer transition-all duration-300 focus:outline-none ${isNight
-                ? "bg-[#060a17]/78 border-indigo-400/60 hover:border-indigo-200 hover:scale-105 text-white shadow-[0_0_32px_rgba(129,140,248,0.2)]"
-                : "bg-[#fcfaf5]/82 border-[#a6864a]/70 hover:border-[#a6864a] hover:scale-105 text-neutral-950 shadow-[0_0_28px_rgba(166,134,74,0.18)]"
+                ? "bg-[#060a17]/80 border-indigo-400/60 hover:border-indigo-200 hover:scale-105 text-white shadow-[0_0_32px_rgba(129,140,248,0.2)]"
+                : "bg-[#fcfaf5]/90 border-[#8f6a29]/75 hover:border-[#8f6a29] hover:scale-105 text-neutral-950 shadow-[0_0_28px_rgba(166,134,74,0.18)]"
               }`}
           >
             <span
@@ -1453,8 +1454,8 @@ export default function FramelessNav({ activeTheme = "sunset", className = "" })
         <div className="absolute bottom-5 sm:bottom-8 left-1/2 -translate-x-1/2 z-20 flex flex-wrap items-center justify-center gap-3 w-full max-w-md px-4 pointer-events-auto">
           <div
             className={`flex items-center gap-2.5 px-4 py-1.5 rounded-full border backdrop-blur-md font-mono text-[9px] sm:text-[10px] uppercase tracking-[0.22em] ${isNight
-                ? "bg-[#070c1c]/90 border-slate-700/80 text-slate-300"
-                : "bg-[#fcfaf5]/92 border-neutral-300/85 text-neutral-700"
+                ? "bg-[#070c1c]/90 border-slate-700/80 text-slate-200"
+                : "bg-[#fcfaf5]/95 border-neutral-300 text-neutral-900"
               }`}
           >
             <span className={accentText}>{focusedOpenRoute.harmonic}</span>
@@ -1467,7 +1468,7 @@ export default function FramelessNav({ activeTheme = "sunset", className = "" })
             onClick={() => toggleFullCompass(false)}
             className={`sm:hidden px-4 py-1.5 rounded-full border font-mono text-[9px] uppercase tracking-[0.22em] cursor-pointer ${isNight
                 ? "bg-[#070c1c]/90 border-slate-700 text-slate-200"
-                : "bg-[#fcfaf5]/92 border-neutral-300 text-neutral-800"
+                : "bg-[#fcfaf5]/95 border-neutral-300 text-neutral-900"
               }`}
           >
             Close ✕

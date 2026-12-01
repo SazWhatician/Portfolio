@@ -743,7 +743,7 @@ export default function ResumeModal({
         ref={backdropRef}
         aria-hidden="true"
         onClick={handleClose}
-        className={`absolute inset-0 backdrop-blur-md cursor-pointer ${isNight ? "bg-[#03050c]/82" : "bg-[#1a1610]/52"
+        className={`absolute inset-0 backdrop-blur-md cursor-pointer ${isNight ? "bg-[#03050c]/85" : "bg-[#1a1610]/55"
           }`}
       />
 

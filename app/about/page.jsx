@@ -83,7 +83,7 @@ const CHRONOLOGY = [
       "Built the official Enigma Club and DevTalk platforms, and led a 6-member team to engineer AEMS (Academic Evaluation and Marks System) with PostgreSQL and GSAP.",
   },
   {
-    period: "2023 — 2027",
+    period: "2024 — 2028",
     role: "B.Tech in Computer Science & Engineering",
     studio: "Veer Surendra Sai University of Technology (VSSUT) · CGPA 8.47/10",
     location: "Burla, Odisha",
@@ -995,6 +995,7 @@ export default function AboutPage() {
   const [isMuted, setIsMuted] = useState(false);
   const [activeSection, setActiveSection] = useState("01");
   const [hoveredDiscipline, setHoveredDiscipline] = useState(null);
+  const [activeChronoIdx, setActiveChronoIdx] = useState(null);
   const [isEngulfed, setIsEngulfed] = useState(false);
   const { isNight, toggleTheme, systemTheme } = useThemeMode();
 
@@ -1676,7 +1677,7 @@ export default function AboutPage() {
             lastName="Mohanty"
             jobPosition="AI/ML Developer · Agentic AI · Web"
             imageUrl="/profile.jpg"
-            description="B.Tech CSE undergraduate at VSSUT Burla (8.47 CGPA) and AI Software Intern engineering agentic AI systems, deep learning vision pipelines, and full-stack web architectures."
+            description="B.Tech CSE (2024–2028) undergraduate at VSSUT Burla (8.47 CGPA) and AI Software Intern engineering agentic AI systems, deep learning vision pipelines, and full-stack web architectures."
             ctaHref="/contact"
             isNight={isNight || isEngulfed}
             className="my-4 sm:my-8"
@@ -1744,33 +1745,33 @@ export default function AboutPage() {
                 </div>
                 <div>
                   <span
-                    data-target="8.47"
-                    data-decimals="2"
+                    data-target="7.5"
+                    data-decimals="1"
                     data-suffix=""
                     data-pad="false"
                     className={`metric-value font-['Clash_Display',sans-serif] text-3xl sm:text-4xl lg:text-5xl font-bold block tabular-nums ${
                       isNight || isEngulfed ? "text-white" : "text-neutral-900"
                     }`}
                   >
-                    8.47
+                    7.5
                   </span>
                   <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 mt-2 block">
-                    B.Tech CSE CGPA
+                    Months of Experience
                   </span>
                 </div>
                 <div>
                   <span
-                    data-target="2026"
+                    data-target="2028"
                     data-suffix=""
                     data-pad="false"
                     className={`metric-value font-['Clash_Display',sans-serif] text-3xl sm:text-4xl lg:text-5xl font-bold block tabular-nums ${
                       isNight || isEngulfed ? "text-white" : "text-neutral-900"
                     }`}
                   >
-                    2026
+                    2028
                   </span>
                   <span className="text-xs font-mono uppercase tracking-wider text-neutral-400 mt-2 block">
-                    Active Build Era
+                    Passing Year
                   </span>
                 </div>
               </div>
@@ -1924,17 +1925,32 @@ export default function AboutPage() {
             <div className={`flex flex-col divide-y border-y ${
               isNight || isEngulfed ? "divide-slate-800/80 border-slate-800/80" : "divide-black/[0.08] border-black/[0.08]"
             }`}>
-              {CHRONOLOGY.map((entry, index) => (
+              {CHRONOLOGY.map((entry, index) => {
+                const isCurtainOpen = activeChronoIdx === index;
+                return (
                 <div
                   key={index}
                   onMouseEnter={(e) => {
+                    setActiveChronoIdx(index);
                     handleRowEnter(e);
                     try {
                       cozyAudio.playHover?.(index + 3);
                     } catch {}
                   }}
-                  onMouseLeave={handleRowLeave}
-                  className="chrono-row group relative overflow-hidden py-8 sm:py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-start px-5 rounded-xl"
+                  onMouseLeave={(e) => {
+                    setActiveChronoIdx((prev) => (prev === index ? null : prev));
+                    handleRowLeave(e);
+                  }}
+                  onClick={(e) => {
+                    if (isCurtainOpen) {
+                      setActiveChronoIdx(null);
+                      handleRowLeave(e);
+                    } else {
+                      setActiveChronoIdx(index);
+                      handleRowEnter(e);
+                    }
+                  }}
+                  className="chrono-row group relative overflow-hidden py-8 sm:py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-start px-5 rounded-xl cursor-pointer"
                 >
                   {/* Direction-Aware Obsidian Curtain */}
                   <div
@@ -1958,34 +1974,59 @@ export default function AboutPage() {
                   </svg>
 
                   <div className="chrono-col relative z-10 md:col-span-3">
-                    <span className="text-xs font-mono tracking-wider text-neutral-400 uppercase group-hover:text-[#e5cca0] transition-colors duration-300">
+                    <span className={`text-xs font-mono tracking-wider uppercase transition-colors duration-300 ${
+                      isCurtainOpen
+                        ? "text-[#e5cca0]"
+                        : isNight || isEngulfed
+                          ? "text-neutral-400 group-hover:text-[#e5cca0]"
+                          : "text-neutral-500 group-hover:text-[#e5cca0]"
+                    }`}>
                       {entry.period}
                     </span>
-                    <div className="text-xs font-mono text-neutral-500 mt-1 group-hover:text-neutral-400 transition-colors duration-300">
+                    <div className={`text-xs font-mono mt-1 transition-colors duration-300 ${
+                      isCurtainOpen
+                        ? "text-neutral-300"
+                        : isNight || isEngulfed
+                          ? "text-neutral-400 group-hover:text-neutral-300"
+                          : "text-neutral-500 group-hover:text-neutral-300"
+                    }`}>
                       {entry.location}
                     </div>
                   </div>
 
                   <div className="chrono-col relative z-10 md:col-span-4">
                     <h4 className={`font-['Clash_Display',sans-serif] text-lg sm:text-xl font-semibold transition-all duration-300 group-hover:translate-x-1.5 ${
-                      isNight || isEngulfed ? "text-white" : "text-neutral-900"
-                    } group-hover:text-white`}>
+                      isCurtainOpen
+                        ? "text-white translate-x-1.5"
+                        : isNight || isEngulfed
+                          ? "text-white"
+                          : "text-neutral-900 group-hover:text-white"
+                    }`}>
                       {entry.role}
                     </h4>
                     <span className={`text-xs font-mono mt-0.5 block transition-all duration-300 group-hover:translate-x-1.5 ${
-                      isNight || isEngulfed ? "text-neutral-400" : "text-neutral-500"
-                    } group-hover:text-neutral-300`}>
+                      isCurtainOpen
+                        ? "text-neutral-200 translate-x-1.5"
+                        : isNight || isEngulfed
+                          ? "text-neutral-300 group-hover:text-neutral-200"
+                          : "text-neutral-600 group-hover:text-neutral-200"
+                    }`}>
                       {entry.studio}
                     </span>
                   </div>
 
                   <div className={`chrono-col relative z-10 md:col-span-5 text-sm font-light leading-relaxed transition-colors duration-300 ${
-                    isNight || isEngulfed ? "text-neutral-300" : "text-neutral-600"
-                  } group-hover:text-neutral-200`}>
+                    isCurtainOpen
+                      ? "text-neutral-200"
+                      : isNight || isEngulfed
+                        ? "text-neutral-300 group-hover:text-neutral-200"
+                        : "text-neutral-700 group-hover:text-neutral-200"
+                  }`}>
                     {entry.highlight}
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         </section>

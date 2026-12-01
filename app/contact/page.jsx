@@ -542,8 +542,8 @@ export default function ContactPage() {
       : "text-[#875311]";
 
   const cardSurface = isNight
-    ? "bg-[#070c1b]/88 border-slate-800/90 shadow-[0_18px_56px_rgba(0,0,0,0.62)] text-white"
-    : "bg-[#fcfaf6]/90 border-neutral-900/10 shadow-[0_18px_56px_rgba(17,17,17,0.055)] text-neutral-950";
+    ? "bg-[#070c1b]/90 border-slate-800/90 shadow-[0_18px_56px_rgba(0,0,0,0.62)] text-white"
+    : "bg-[#fcfaf6]/90 border-neutral-900/15 shadow-[0_18px_56px_rgba(17,17,17,0.055)] text-neutral-950";
 
   // Analytical Background Golden Spiral Blueprint
   const bgSpiral = useMemo(() => buildLogSpiral(420, 320, -0.4, Math.PI * 3.4, 7.5, 160), []);
@@ -902,8 +902,8 @@ export default function ContactPage() {
       : "rgba(23, 23, 23, 0.07)";
 
   const inputBase = isNight
-    ? "bg-slate-900/65 border-slate-800 hover:border-slate-700 focus:border-indigo-300/70 focus:bg-slate-900/95 text-white placeholder:text-slate-500"
-    : "bg-neutral-50/70 border-neutral-900/12 hover:border-neutral-900/25 focus:border-[#9b3d0b]/70 focus:bg-white text-neutral-950 placeholder:text-neutral-400";
+    ? "bg-slate-900/75 border-slate-800 hover:border-slate-700 focus:border-indigo-300/70 focus:bg-slate-900/95 text-white placeholder:text-slate-400"
+    : "bg-neutral-50/75 border-neutral-900/15 hover:border-neutral-900/25 focus:border-[#9b3d0b]/70 focus:bg-white text-neutral-950 placeholder:text-neutral-400";
 
   return (
     <div
@@ -918,14 +918,14 @@ export default function ContactPage() {
       <ArchitecturalGrid isNight={isNight} />
 
       {/* Top Floating Controls: Theme Switcher & Chime Toggle */}
-      <div className="fixed top-3.5 right-4 sm:top-5 sm:right-6 z-40 pointer-events-auto flex items-center gap-2">
+      <div className="fixed top-4 right-3 sm:top-5 sm:right-6 z-40 pointer-events-auto flex items-center gap-1.5 sm:gap-2">
         <button
           type="button"
           onClick={toggleTheme}
-          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border transition-all text-xs font-mono shadow-sm backdrop-blur-md cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 size-9 sm:size-auto sm:px-3 sm:py-1.5 rounded-full border transition-all text-xs font-mono shadow-sm backdrop-blur-md cursor-pointer ${
             isNight
-              ? "border-white/15 text-neutral-200 bg-[#090f24]/80 hover:bg-white/15"
-              : "border-neutral-200/90 text-neutral-700 bg-white/85 hover:bg-neutral-100 hover:text-black"
+              ? "border-white/15 text-neutral-200 bg-[#090f24]/85 hover:bg-white/15"
+              : "border-neutral-200/90 text-neutral-700 bg-white/90 hover:bg-neutral-100 hover:text-black"
           }`}
           title={isNight ? "Switch to light theme" : "Switch to dark theme"}
           aria-label="Toggle theme mode"
@@ -943,10 +943,10 @@ export default function ContactPage() {
         <button
           type="button"
           onClick={toggleSound}
-          className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-full border transition-all text-xs font-mono shadow-sm backdrop-blur-md cursor-pointer ${
+          className={`inline-flex items-center justify-center gap-1.5 size-9 sm:size-auto sm:px-3.5 sm:py-1.5 rounded-full border transition-all text-xs font-mono shadow-sm backdrop-blur-md cursor-pointer ${
             isNight
-              ? "border-white/15 text-neutral-200 bg-[#090f24]/80 hover:bg-white/15"
-              : "border-neutral-200/90 text-neutral-700 bg-white/85 hover:bg-neutral-100 hover:text-black"
+              ? "border-white/15 text-neutral-200 bg-[#090f24]/85 hover:bg-white/15"
+              : "border-neutral-200/90 text-neutral-700 bg-white/90 hover:bg-neutral-100 hover:text-black"
           }`}
           title={isMuted ? "Enable sound chimes" : "Mute sound chimes"}
           aria-label="Toggle sound chimes"
@@ -1068,10 +1068,10 @@ export default function ContactPage() {
           </div>
         </div>
 
-        {/* GOLDEN RATIO 1 : 1.618 (38.2% / 61.8%) WORKSPACE */}
+        {/* GOLDEN RATIO 1 : 1.618 (38.2% / 61.8%) WORKSPACE — Send Message Console appears FIRST on mobile */}
         <div className="grid grid-cols-1 lg:grid-cols-[1fr_1.618fr] gap-8 lg:gap-10 items-start">
-          {/* LEFT 38.2% COLUMN: HARMONIC OSCILLOSCOPE + COORDINATES */}
-          <div className="flex flex-col gap-5 sm:gap-6">
+          {/* LEFT 38.2% COLUMN (2nd on Mobile): HARMONIC OSCILLOSCOPE + COORDINATES */}
+          <div className="order-2 lg:order-1 flex flex-col gap-5 sm:gap-6">
             {/* LIVE HARMONIC SIGNAL CHAMBER VESSEL */}
             <div
               onMouseMove={handleVesselMove}
@@ -1233,7 +1233,7 @@ export default function ContactPage() {
                 onMouseEnter={() => cozyAudio.playHover?.(1)}
                 className={`${jetbrains.className} group inline-flex items-center justify-between px-4 py-3.5 rounded-2xl border backdrop-blur-md text-[11px] uppercase tracking-[0.18em] transition-all no-underline ${isNight
                     ? "border-slate-800 bg-[#070c1b]/85 text-slate-200 hover:border-indigo-300/70 hover:text-white"
-                    : "border-neutral-900/12 bg-[#fcfaf6]/90 text-neutral-800 hover:border-neutral-950 hover:text-black"
+                    : "border-neutral-900/15 bg-[#fcfaf6]/90 text-neutral-800 hover:border-neutral-950 hover:text-black"
                   }`}
               >
                 <span className="inline-flex items-center gap-2">
@@ -1256,7 +1256,7 @@ export default function ContactPage() {
                 onMouseEnter={() => cozyAudio.playHover?.(2)}
                 className={`${jetbrains.className} group inline-flex items-center justify-between px-4 py-3.5 rounded-2xl border backdrop-blur-md text-[11px] uppercase tracking-[0.18em] transition-all no-underline ${isNight
                     ? "border-slate-800 bg-[#070c1b]/85 text-slate-200 hover:border-indigo-300/70 hover:text-white"
-                    : "border-neutral-900/12 bg-[#fcfaf6]/90 text-neutral-800 hover:border-neutral-950 hover:text-black"
+                    : "border-neutral-900/15 bg-[#fcfaf6]/90 text-neutral-800 hover:border-neutral-950 hover:text-black"
                   }`}
               >
                 <span>LinkedIn</span>
@@ -1265,10 +1265,10 @@ export default function ContactPage() {
             </div>
           </div>
 
-          {/* RIGHT 61.8% COLUMN: DIRECT TRANSMISSION CONSOLE & MAGNETIC DROPZONE */}
+          {/* RIGHT 61.8% COLUMN (1st on Mobile): DIRECT TRANSMISSION CONSOLE & MAGNETIC DROPZONE */}
           <div
             onMouseMove={handleVesselMove}
-            className={`contact-vessel group relative overflow-hidden rounded-3xl border backdrop-blur-xl transition-colors duration-500 ${cardSurface}`}
+            className={`order-1 lg:order-2 contact-vessel group relative overflow-hidden rounded-3xl border backdrop-blur-xl transition-colors duration-500 ${cardSurface}`}
           >
             {/* Live Signal Readiness Progress Hairline Across Card Crown */}
             <div className={`relative h-[3px] w-full ${isNight ? "bg-slate-800/90" : "bg-neutral-900/[0.07]"}`}>
@@ -1291,9 +1291,9 @@ export default function ContactPage() {
                 className="pointer-events-none absolute inset-0 z-30 overflow-hidden"
               >
                 <div
-                  className={`absolute inset-y-0 w-1/2 -skew-x-12 animate-pulse ${isNight
+                      className={`absolute inset-y-0 w-1/2 -skew-x-12 animate-pulse ${isNight
                       ? "bg-gradient-to-r from-transparent via-indigo-400/15 to-transparent"
-                      : "bg-gradient-to-r from-transparent via-[#9b3d0b]/12 to-transparent"
+                      : "bg-gradient-to-r from-transparent via-[#9b3d0b]/15 to-transparent"
                     }`}
                 />
               </div>
@@ -1379,8 +1379,8 @@ export default function ContactPage() {
                                   ? "border-transparent text-slate-950 font-semibold"
                                   : "border-transparent text-[#fcfaf6] font-medium"
                                 : isNight
-                                  ? "border-slate-800 bg-slate-900/50 text-slate-300 hover:text-white hover:border-slate-700"
-                                  : "border-neutral-900/12 bg-white/60 text-neutral-700 hover:text-neutral-950 hover:border-neutral-900/30"
+                                  ? "border-slate-800 bg-slate-900/50 text-slate-200 hover:text-white hover:border-slate-700"
+                                  : "border-neutral-900/15 bg-white/60 text-neutral-700 hover:text-neutral-950 hover:border-neutral-900/30"
                               }`}
                           >
                             {d.label}
@@ -1506,8 +1506,8 @@ export default function ContactPage() {
                             ? "border-indigo-300 bg-indigo-950/55 scale-[1.015] shadow-[0_0_40px_rgba(165,180,252,0.2)]"
                             : "border-[#9b3d0b] bg-[#f7efe2] scale-[1.015] shadow-[0_0_36px_rgba(155,61,11,0.14)]"
                           : isNight
-                            ? "border-slate-700/90 bg-slate-900/45 hover:border-indigo-400/60 hover:bg-slate-900/75"
-                            : "border-neutral-900/18 bg-neutral-50/55 hover:border-[#9b3d0b]/55 hover:bg-white/90"
+                            ? "border-slate-700/90 bg-slate-900/50 hover:border-indigo-400/60 hover:bg-slate-900/75"
+                            : "border-neutral-900/20 bg-neutral-50/55 hover:border-[#9b3d0b]/55 hover:bg-white/90"
                         }`}
                     >
                       <input
@@ -1567,7 +1567,7 @@ export default function ContactPage() {
                         )}
                       </div>
 
-                      <p className={`${jetbrains.className} text-[10px] opacity-55`}>
+                      <p className={`${jetbrains.className} text-[10px] ${isNight ? "text-slate-300/80" : "text-neutral-500"}`}>
                         Images, design briefs, PDFs or archives · Max 15MB each
                       </p>
                     </div>
@@ -1580,7 +1580,7 @@ export default function ContactPage() {
                             key={item.id}
                             className={`flex items-center justify-between p-2.5 rounded-xl border transition-all ${isNight
                                 ? "border-slate-800 bg-slate-900/80"
-                                : "border-neutral-900/12 bg-white shadow-xs"
+                                : "border-neutral-900/15 bg-white shadow-sm"
                               }`}
                           >
                             <div className="flex items-center gap-3 overflow-hidden">
@@ -1658,7 +1658,7 @@ export default function ContactPage() {
 
         {/* EDITORIAL MONOGRAPH COLOPHON FOOTER */}
         <footer
-          className={`mt-16 sm:mt-24 pt-6 sm:pt-8 border-t flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 ${isNight ? "border-slate-800/90" : "border-neutral-900/12"
+          className={`mt-16 sm:mt-24 pt-6 sm:pt-8 border-t flex flex-col sm:flex-row items-start sm:items-end justify-between gap-6 ${isNight ? "border-slate-800/90" : "border-neutral-900/15"
             }`}
         >
           <div>
