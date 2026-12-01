@@ -248,7 +248,10 @@ export default function ShipScene({
     });
     const maxDpr = isCoarsePointer ? 1.25 : 1.5;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
-    renderer.setSize(container.clientWidth, container.clientHeight);
+    renderer.setSize(container.clientWidth, container.clientHeight, false);
+    renderer.domElement.style.width = "100%";
+    renderer.domElement.style.height = "100%";
+    renderer.domElement.style.display = "block";
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = initialTheme.exposure;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -423,7 +426,7 @@ export default function ShipScene({
     };
     window.addEventListener("mousemove", handleMouseMove, { passive: true });
 
-    // 12. Resize Handling (ignores mobile URL bar height micro-resizes during scroll)
+    // 12. Resize Handling (keeps CSS full-bleed so mobile URL bars never leave a bottom white bar)
     let lastResizeW = container.clientWidth;
     let lastResizeH = container.clientHeight;
     const handleResize = () => {
@@ -431,6 +434,8 @@ export default function ShipScene({
       const w = container.clientWidth;
       const h = container.clientHeight;
       if (!w || !h) return;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
       if (Math.abs(w - lastResizeW) < 2 && Math.abs(h - lastResizeH) < 95 && isCoarsePointer) {
         return;
       }
@@ -438,9 +443,7 @@ export default function ShipScene({
       lastResizeH = h;
       const nextMaxDpr = w < 768 || isCoarsePointer ? 1.25 : 1.5;
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, nextMaxDpr));
-      camera.aspect = w / h;
-      camera.updateProjectionMatrix();
-      renderer.setSize(w, h);
+      renderer.setSize(w, h, false);
     };
     window.addEventListener("resize", handleResize);
 
@@ -715,7 +718,7 @@ export default function ShipScene({
   }, []);
 
   return (
-    <div className="fixed inset-0 w-full h-full pointer-events-none z-0 overflow-hidden">
+    <div className="fixed inset-0 w-full h-[100lvh] min-h-[100dvh] pointer-events-none z-0 overflow-hidden">
       <div ref={containerRef} className="w-full h-full" />
 
       {/* Optional On-Screen Dev Camera Inspector Pill */}

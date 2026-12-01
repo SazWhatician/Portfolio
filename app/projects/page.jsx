@@ -103,7 +103,7 @@ export default function ProjectsPage() {
       <header className="projects-minimal-header z-50">
         <Link
           href="/"
-          className={`brand-logo no-underline flex items-center gap-2.5 transition-colors ${
+          className={`brand-logo no-underline flex items-center gap-2 sm:gap-2.5 leading-none transition-colors ${
             isNight ? "text-white" : "text-neutral-900"
           }`}
           aria-label="Saswat Mohanty Home"
@@ -115,14 +115,14 @@ export default function ProjectsPage() {
             className="size-7 sm:size-8 rounded-full object-contain shrink-0"
           />
           <span
-            className={`logo-text hidden sm:inline font-['Clash_Display',sans-serif] ${
+            className={`logo-text hidden sm:inline font-['Clash_Display',sans-serif] text-xl font-semibold tracking-tight leading-none ${
               isNight ? "text-white" : "text-neutral-900"
             }`}
           >
             Saswat Mohanty
           </span>
           <span
-            className={`logo-badge hidden sm:inline font-mono text-sm ml-1 ${
+            className={`logo-badge hidden sm:inline font-mono text-xs leading-none ${
               isNight ? "text-neutral-400" : "text-neutral-500"
             }`}
           >

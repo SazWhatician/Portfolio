@@ -69,11 +69,12 @@
 .gc__title {
   position: absolute;
   left: 32px;
-  bottom: 28px;
+  bottom: 52px;
   margin: 0;
   font-family: 'Clash Display', 'Syne', sans-serif;
   font-size: clamp(24px, 3.2vw, 44px);
   font-weight: 600;
+  line-height: 1.05;
   letter-spacing: -0.02em;
   color: #ffffff;
   pointer-events: none;
@@ -96,7 +97,7 @@
 .gc__count {
   position: absolute;
   right: 32px;
-  bottom: 32px;
+  bottom: 56px;
   margin: 0;
   font-family: 'Clash Display', monospace;
   font-size: 16px;
@@ -184,12 +185,12 @@
   }
   .gc__title {
     left: 20px;
-    bottom: 20px;
-    font-size: 24px;
+    bottom: calc(54px + env(safe-area-inset-bottom, 0px));
+    font-size: 26px;
   }
   .gc__count {
     right: 20px;
-    bottom: 24px;
+    bottom: calc(58px + env(safe-area-inset-bottom, 0px));
   }
 
 }

@@ -736,7 +736,7 @@ function EditorialHeroMasthead({ activeTheme = "sunset", isNight }) {
         mutedInk: "text-slate-300",
         ruleBg: "bg-indigo-300/80",
         dividerBg: "bg-indigo-200/25",
-        chip: "border-indigo-300/45 bg-[#060a17]/78 text-indigo-100",
+        chip: "border-indigo-300/45 bg-[#060a17]/80 text-indigo-100",
         shimmer: "from-transparent via-indigo-200/40 to-transparent",
         strokeColor: "rgba(199, 210, 254, 0.22)",
         textShadow: "none",
@@ -755,8 +755,8 @@ function EditorialHeroMasthead({ activeTheme = "sunset", isNight }) {
         subInk: "text-[#1d0f08]",
         mutedInk: "text-[#3a2013]",
         ruleBg: "bg-[#9b3d0b]",
-        dividerBg: "bg-[#261107]/28",
-        chip: "border-[#9b3d0b]/55 bg-[#fff8ee]/86 text-[#1d0f08]",
+        dividerBg: "bg-[#261107]/30",
+        chip: "border-[#9b3d0b]/55 bg-[#fff8ee]/90 text-[#1d0f08]",
         shimmer: "from-transparent via-[#fff3da]/75 to-transparent",
         strokeColor: "rgba(155, 61, 11, 0.2)",
         textShadow: "none",
@@ -774,8 +774,8 @@ function EditorialHeroMasthead({ activeTheme = "sunset", isNight }) {
       subInk: "text-[#111622]",
       mutedInk: "text-[#2b3344]",
       ruleBg: "bg-[#875311]",
-      dividerBg: "bg-[#090c12]/22",
-      chip: "border-[#875311]/55 bg-white/88 text-[#090c12]",
+      dividerBg: "bg-[#090c12]/25",
+      chip: "border-[#875311]/55 bg-white/90 text-[#090c12]",
       shimmer: "from-transparent via-white/80 to-transparent",
       strokeColor: "rgba(135, 83, 17, 0.2)",
       textShadow: "none",
@@ -1053,9 +1053,23 @@ export default function Home() {
   const activeTheme = timeMode === "auto" ? systemTheme : timeMode;
   const isNight = activeTheme === "night";
 
-  // Sync Day / Night Scale with Audio Palette (Night -> Mystic D Kurd 9 Handpan Scale)
+  // Sync Day / Night Scale with Audio Palette & document overscroll background (prevents mobile white bottom bars)
   useEffect(() => {
     cozyAudio.setTheme?.(activeTheme);
+    const prevHtmlBg = document.documentElement.style.backgroundColor;
+    const prevBodyBg = document.body.style.backgroundColor;
+    const skyBottom =
+      activeTheme === "night"
+        ? "#060a17"
+        : activeTheme === "sunset"
+          ? "#f3dec8"
+          : "#e7eff8";
+    document.documentElement.style.backgroundColor = skyBottom;
+    document.body.style.backgroundColor = skyBottom;
+    return () => {
+      document.documentElement.style.backgroundColor = prevHtmlBg;
+      document.body.style.backgroundColor = prevBodyBg;
+    };
   }, [activeTheme]);
 
   useEffect(() => {
@@ -1520,8 +1534,8 @@ export default function Home() {
   }, [pageSpirals.hud.length]);
 
   const cardSurface = isNight
-    ? "bg-[#070c1b]/82 border-slate-800/90 shadow-[0_18px_56px_rgba(0,0,0,0.62)] text-white"
-    : "bg-[#fcfaf6]/84 border-neutral-900/12 shadow-[0_18px_56px_rgba(17,17,17,0.065)] text-neutral-900";
+    ? "bg-[#070c1b]/85 border-slate-800/90 shadow-[0_18px_56px_rgba(0,0,0,0.62)] text-white"
+    : "bg-[#fcfaf6]/85 border-neutral-900/15 shadow-[0_18px_56px_rgba(17,17,17,0.065)] text-neutral-900";
 
   const accentText = isNight
     ? "text-indigo-300"
@@ -1544,8 +1558,13 @@ export default function Home() {
   return (
     <div
       ref={mainRef}
-      className={`${jakarta.className} relative min-h-screen selection:bg-neutral-900 selection:text-white overflow-x-clip transition-colors duration-700 ${isNight ? "bg-[#060a17] text-white" : "bg-white text-neutral-900"
-        }`}
+      className={`${jakarta.className} relative min-h-screen min-h-[100dvh] selection:bg-neutral-900 selection:text-white overflow-x-clip transition-colors duration-700 ${
+        isNight
+          ? "bg-[#060a17] text-white"
+          : activeTheme === "sunset"
+            ? "bg-[#f3dec8] text-neutral-900"
+            : "bg-[#e7eff8] text-neutral-900"
+      }`}
     >
       {/* Fullscreen Liquid Glass Icon Reveal Loader */}
       <GlassLoader isModelLoaded={isShipLoaded} />
@@ -1662,7 +1681,7 @@ export default function Home() {
                       : "w-5 h-1.5 bg-[#9b3d0b]"
                     : isNight
                       ? "size-1.5 bg-slate-500 group-hover:bg-indigo-300"
-                      : "size-1.5 bg-neutral-600/55 group-hover:bg-neutral-950"
+                      : "size-1.5 bg-neutral-600/60 group-hover:bg-neutral-950"
                   }`}
               />
             </button>
@@ -1838,7 +1857,7 @@ export default function Home() {
                 ]}
               />
 
-              <div className={`phi-rule h-px w-full mb-6 ${isNight ? "bg-slate-800" : "bg-neutral-900/12"}`} />
+              <div className={`phi-rule h-px w-full mb-6 ${isNight ? "bg-slate-800" : "bg-neutral-900/15"}`} />
 
               {/* Swiss Marginalia Two-Column Text Layout */}
               <div className="grid grid-cols-1 sm:grid-cols-[0.38fr_1fr] gap-5 sm:gap-7 items-start">
@@ -1936,7 +1955,7 @@ export default function Home() {
               <div
                 className={`w-full grid grid-cols-1 sm:grid-cols-3 border-t pt-6 gap-4 sm:gap-0 sm:divide-x ${isNight
                     ? "border-slate-800 divide-slate-800"
-                    : "border-neutral-900/12 divide-neutral-900/12"
+                    : "border-neutral-900/15 divide-neutral-900/15"
                   }`}
               >
                 {[
@@ -2025,7 +2044,7 @@ export default function Home() {
               </p>
 
               {/* Interactive Hover-Sweep Technical Spec Rows */}
-              <ul className={`divide-y border-t ${isNight ? "divide-slate-800 border-slate-800" : "divide-neutral-900/10 border-neutral-900/12"}`}>
+              <ul className={`divide-y border-t ${isNight ? "divide-slate-800 border-slate-800" : "divide-neutral-900/10 border-neutral-900/15"}`}>
                 {[
                   { num: "01", tag: "FASTAPI · DOCKER", label: "Asynchronous ML Inference & Worker Pipelines" },
                   { num: "02", tag: "QDRANT · PGSQL", label: "Hybrid Vector Retrieval & Persistent Storage" },
@@ -2099,7 +2118,7 @@ export default function Home() {
             aria-hidden="true"
             className={`w-full max-w-4xl overflow-hidden border-y py-2.5 mb-10 ${isNight
                 ? "border-slate-800/90 text-slate-300/80"
-                : "border-neutral-900/12 text-neutral-700/85"
+                : "border-neutral-900/15 text-neutral-700/85"
               }`}
             style={{
               maskImage: "linear-gradient(90deg, transparent 0%, black 12%, black 88%, transparent 100%)",
@@ -2166,8 +2185,8 @@ export default function Home() {
                 }}
                 style={{ transformStyle: "preserve-3d" }}
                 className={`reveal-card group relative overflow-hidden p-7 sm:p-8 rounded-3xl text-left flex flex-col justify-between no-underline border backdrop-blur-xl transition-colors duration-500 will-change-transform ${isNight
-                    ? "bg-slate-900/86 border-slate-800 text-white hover:border-indigo-400/60 shadow-xl"
-                    : "bg-[#fcfaf6]/90 border-neutral-900/12 text-neutral-950 hover:border-[#9b3d0b]/60 shadow-[0_10px_34px_rgba(0,0,0,0.05)]"
+                    ? "bg-slate-900/85 border-slate-800 text-white hover:border-indigo-400/60 shadow-xl"
+                    : "bg-[#fcfaf6]/90 border-neutral-900/15 text-neutral-950 hover:border-[#9b3d0b]/60 shadow-[0_10px_34px_rgba(0,0,0,0.05)]"
                   }`}
               >
                 <div
@@ -2193,7 +2212,7 @@ export default function Home() {
                   <GoldenPolyhedronMiniCanvas isNight={isNight} hovered={vellinHovered} />
                 </div>
 
-                <div className="relative z-10 flex items-end justify-between pt-4 border-t border-current/12">
+                <div className="relative z-10 flex items-end justify-between pt-4 border-t border-current/15">
                   <div>
                     <span className="font-['Clash_Display',sans-serif] text-2xl sm:text-3xl font-semibold tracking-tight">
                       OCULUS{" "}
@@ -2225,8 +2244,8 @@ export default function Home() {
                   onMouseLeave={(e) => handleCardLeave(e, true)}
                   style={{ transformStyle: "preserve-3d" }}
                   className={`reveal-card group relative overflow-hidden p-6 rounded-3xl text-left flex flex-col justify-between no-underline border backdrop-blur-xl transition-colors duration-500 will-change-transform ${isNight
-                      ? "bg-slate-900/86 border-slate-800 text-white hover:border-indigo-400/60 shadow-xl"
-                      : "bg-[#fcfaf6]/90 border-neutral-900/12 text-neutral-950 hover:border-[#9b3d0b]/60 shadow-[0_10px_34px_rgba(0,0,0,0.05)]"
+                      ? "bg-slate-900/85 border-slate-800 text-white hover:border-indigo-400/60 shadow-xl"
+                      : "bg-[#fcfaf6]/90 border-neutral-900/15 text-neutral-950 hover:border-[#9b3d0b]/60 shadow-[0_10px_34px_rgba(0,0,0,0.05)]"
                     }`}
                 >
                   <div className={`${jetbrains.className} flex items-center justify-between`}>
@@ -2242,7 +2261,7 @@ export default function Home() {
                     <ShowcaseMicroDiagram type="aura" isNight={isNight} />
                   </div>
 
-                  <div className="flex items-center justify-between pt-3 border-t border-current/12">
+                  <div className="flex items-center justify-between pt-3 border-t border-current/15">
                     <span className="font-['Clash_Display',sans-serif] text-xl font-semibold">
                       Dr.{" "}
                       <span className={`${bodoni.className} italic font-medium ${accentText}`}>
@@ -2267,8 +2286,8 @@ export default function Home() {
                   onMouseLeave={(e) => handleCardLeave(e, true)}
                   style={{ transformStyle: "preserve-3d" }}
                   className={`reveal-card group relative overflow-hidden p-6 rounded-3xl text-left flex flex-col justify-between no-underline border backdrop-blur-xl transition-colors duration-500 will-change-transform ${isNight
-                      ? "bg-slate-900/86 border-slate-800 text-white hover:border-indigo-400/60 shadow-xl"
-                      : "bg-[#fcfaf6]/90 border-neutral-900/12 text-neutral-950 hover:border-[#9b3d0b]/60 shadow-[0_10px_34px_rgba(0,0,0,0.05)]"
+                      ? "bg-slate-900/85 border-slate-800 text-white hover:border-indigo-400/60 shadow-xl"
+                      : "bg-[#fcfaf6]/90 border-neutral-900/15 text-neutral-950 hover:border-[#9b3d0b]/60 shadow-[0_10px_34px_rgba(0,0,0,0.05)]"
                     }`}
                 >
                   <div className="flex items-center justify-between gap-3">
@@ -2338,7 +2357,7 @@ export default function Home() {
               href="/contact"
               className={`inline-flex items-center gap-2.5 px-7 py-4 rounded-full text-sm font-medium transition-colors shadow-sm no-underline backdrop-blur-md ${isNight
                   ? "bg-slate-900/90 text-white border border-slate-700 hover:border-indigo-300"
-                  : "bg-[#fcfaf6]/92 text-neutral-950 border border-neutral-900/20 hover:border-neutral-950"
+                  : "bg-[#fcfaf6]/95 text-neutral-950 border border-neutral-900/20 hover:border-neutral-950"
                 }`}
               onClick={() => cozyAudio.playSnap?.(3, 1)}
             >

@@ -408,6 +408,10 @@ export function GlassCarousel({
       snapped = true,
       lastCenter = -1;
     let dragging = false,
+      captured = false,
+      activePointerId = null,
+      startX = 0,
+      startY = 0,
       dragX = 0,
       dragDist = 0,
       dragVel = 0,
@@ -578,12 +582,12 @@ export function GlassCarousel({
       }
       const follow =
         dragging && dragType !== "mouse"
-          ? 0.22
+          ? 0.36
           : reduced
             ? 0.28
             : snapped
-              ? 0.05
-              : 0.09;
+              ? 0.06
+              : 0.1;
       scroll += (target - scroll) * follow;
       const speed = Math.abs(scroll - prev);
       prev = scroll;
@@ -670,7 +674,7 @@ export function GlassCarousel({
 
       // Schedule shift to the left & details reveal (snappier on mobile viewports)
       if (revealTimer) clearTimeout(revealTimer);
-      const revealDelayMs = W < 768 ? 950 : 2000;
+      const revealDelayMs = W < 768 ? 420 : 2000;
       revealTimer = setTimeout(() => {
         if (!focus.on) return;
         const shift = calcShift(W);
@@ -841,16 +845,19 @@ export function GlassCarousel({
       cozyAudio.unlock();
       if (focus.on || entering || (e.pointerType === "mouse" && e.button !== 0))
         return;
+      const p = local(e);
       dragging = true;
+      captured = false;
+      activePointerId = e.pointerId;
       dragType = e.pointerType || "mouse";
-      cv.setPointerCapture(e.pointerId);
-      dragX = local(e).x;
+      startX = p.x;
+      startY = p.y;
+      dragX = p.x;
       dragDist = 0;
       dragVel = 0;
       dragT = performance.now();
       velocity = 0;
       snapped = false;
-      el.dataset.dragging = "";
       wake();
     };
     const onMove = (e) => {
@@ -862,23 +869,43 @@ export function GlassCarousel({
         cursor.current.style.transform = `translate(${p.x}px, ${p.y}px)`;
       }
       if (dragging) {
-        const sens = dragType === "mouse" ? 1.6 : 1;
+        const netDist = Math.hypot(p.x - startX, p.y - startY);
+        const sens = dragType === "mouse" ? 1.6 : 1.15;
         const dx = p.x - dragX;
         dragX = p.x;
-        dragDist += Math.abs(dx);
-        target -= dx * sens;
-        dragVel = dragVel * 0.6 - dx * sens * 0.4;
-        dragT = lastInput = performance.now();
+        dragDist = netDist;
+        // Defer setPointerCapture until intentional drag so mobile tap clicks are never swallowed
+        if (!captured && netDist > 8) {
+          captured = true;
+          el.dataset.dragging = "";
+          try {
+            cv.setPointerCapture(activePointerId);
+          } catch {}
+        }
+        if (captured || dragType === "mouse") {
+          target -= dx * sens;
+          dragVel = dragVel * 0.6 - dx * sens * 0.4;
+          dragT = lastInput = performance.now();
+        }
       }
       wake();
     };
-    const onUp = () => {
+    const onUp = (e) => {
       if (!dragging) return;
       dragging = false;
+      if (captured) {
+        try {
+          cv.releasePointerCapture(activePointerId);
+        } catch {}
+      }
+      captured = false;
       delete el.dataset.dragging;
-      velocity = performance.now() - dragT > 90 ? 0 : dragVel;
+      const p = e?.clientX ? local(e) : { x: dragX, y: startY };
+      const netDist = Math.hypot(p.x - startX, p.y - startY);
+      const wasTap = netDist <= (dragType === "mouse" ? 6 : 20);
+      velocity = wasTap || performance.now() - dragT > 90 ? 0 : dragVel;
       lastInput = performance.now();
-      suppress = dragDist > (dragType === "mouse" ? 6 : 12);
+      suppress = !wasTap;
       wake();
     };
     const onLeave = () => {
@@ -1082,13 +1109,30 @@ export function GlassCarousel({
         </div>
       )}
 
-      {/* Project Details Reveal on the Right */}
+      {/* Mobile Dimmed Tap-Outside Backdrop Behind Details Card */}
+      {focused && cardMetrics.screenW < 768 && (
+        <div
+          aria-hidden="true"
+          onClick={() => engine.current?.close()}
+          className={`fixed inset-0 z-10 transition-opacity duration-500 ${
+            revealed ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+          } ${theme === "night" ? "bg-[#040712]/70 backdrop-blur-sm" : "bg-neutral-950/35 backdrop-blur-sm"}`}
+        />
+      )}
+
+      {/* Project Details Reveal on the Right (Desktop) or Centered Modal (Mobile) */}
       {focused && (
         <div
-          className={`absolute z-20 transition-all duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] ${
-            revealed
-              ? "opacity-100 translate-x-0 pointer-events-auto"
-              : "opacity-0 translate-x-8 pointer-events-none"
+          className={`absolute z-20 transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] ${
+            cardMetrics.screenW >= 768
+              ? revealed
+                ? "opacity-100 translate-x-0 pointer-events-auto"
+                : "opacity-0 translate-x-8 pointer-events-none"
+              : `inset-0 flex items-center justify-center p-3 ${
+                  revealed
+                    ? "opacity-100 translate-y-0 scale-100 pointer-events-auto"
+                    : "opacity-0 translate-y-5 scale-95 pointer-events-none"
+                }`
           }`}
           style={
             cardMetrics.screenW >= 768
@@ -1099,19 +1143,16 @@ export function GlassCarousel({
                   width: "min(460px, 42vw)",
                   maxHeight: `${Math.max(cardMetrics.h, 480)}px`,
                 }
-              : {
-                  top: "50%",
-                  left: "50%",
-                  transform: "translate(-50%, -50%)",
-                  width: "calc(100vw - 24px)",
-                  maxHeight: "min(82dvh, 620px)",
-                }
+              : undefined
           }
+          onClick={(e) => {
+            if (e.target === e.currentTarget) engine.current?.close();
+          }}
         >
           <div
-            className={`flex flex-col justify-between h-full backdrop-blur-2xl rounded-3xl p-5 sm:p-8 transition-colors duration-500 overflow-y-auto ${
+            className={`flex flex-col justify-between w-full max-w-[460px] md:max-w-none max-h-[80dvh] md:max-h-full md:h-full backdrop-blur-2xl rounded-3xl p-5 sm:p-8 transition-colors duration-500 overflow-y-auto ${
               theme === "night"
-                ? "bg-[#060a17]/92 border border-white/15 text-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)]"
+                ? "bg-[#060a17]/95 border border-white/15 text-white shadow-[0_20px_60px_-15px_rgba(0,0,0,0.6)]"
                 : "bg-white/95 border border-neutral-200/90 text-neutral-900 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.08)]"
             }`}
           >
