@@ -113,7 +113,7 @@ export default function AmbientSound({ scrollProgress = 0 }) {
             setIsPlaying(true);
             smoothFadeTo(target, 550);
           })
-          .catch(() => {});
+          .catch(() => { });
       }
     };
 
@@ -127,7 +127,7 @@ export default function AmbientSound({ scrollProgress = 0 }) {
         }
       } else if (currentAudio._pausedByVisibility && !currentAudio._isMuted) {
         currentAudio._pausedByVisibility = false;
-        currentAudio.play().catch(() => {});
+        currentAudio.play().catch(() => { });
       }
     };
     document.addEventListener("visibilitychange", handleVisibility);
@@ -194,7 +194,7 @@ export default function AmbientSound({ scrollProgress = 0 }) {
     applyScrollVolume(initialProgress);
 
     if (audio.paused && userInteracted && !isMuted && !document.hidden) {
-      audio.play().then(() => setIsPlaying(true)).catch(() => {});
+      audio.play().then(() => setIsPlaying(true)).catch(() => { });
     }
 
     const onPortfolioScroll = (e) => {
@@ -232,7 +232,7 @@ export default function AmbientSound({ scrollProgress = 0 }) {
             setIsPlaying(true);
             setIsMuted(false);
           })
-          .catch(() => {});
+          .catch(() => { });
       }
     }
   };
@@ -259,7 +259,7 @@ export default function AmbientSound({ scrollProgress = 0 }) {
           setIsMuted(false);
           audio.volume = targetVolume;
         })
-        .catch(() => {});
+        .catch(() => { });
       return;
     }
 
@@ -273,7 +273,7 @@ export default function AmbientSound({ scrollProgress = 0 }) {
           setIsPlaying(true);
           audio.volume = targetVolume;
         })
-        .catch(() => {});
+        .catch(() => { });
     } else {
       audio._isMuted = true;
       audio.muted = true;
