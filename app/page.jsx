@@ -1088,6 +1088,16 @@ export default function Home() {
   const scrollToChapter = (id) => {
     const target = document.getElementById(id);
     if (!target) return;
+    const idx = CHAPTERS.findIndex((c) => c.id === id);
+    try {
+      cozyAudio.playHarpGlissando?.({
+        direction: 1,
+        count: 6,
+        startIndex: Math.max(2, idx * 2),
+        velocity: 0.65,
+        spread: 0.042,
+      });
+    } catch { }
     if (window.__lenis) {
       window.__lenis.scrollTo(target, { duration: PHI });
     } else {
@@ -1199,25 +1209,30 @@ export default function Home() {
       CHAPTERS.forEach((chap) => {
         const el = document.getElementById(chap.id);
         if (!el) return;
+        const triggerChapterChime = () => {
+          try {
+            if (chap.id === "convergence" || chap.id === "showcase") {
+              cozyAudio.playWindChimeBreeze?.(0.5);
+            } else if (chap.id === "mechanics") {
+              cozyAudio.playChimeVariant?.("kalimba", { index: 2, intensity: 0.65 });
+            } else if (chap.id === "synthesis") {
+              cozyAudio.playChimeVariant?.("celestial", { index: 5 });
+            } else if (chap.id === "skyline") {
+              cozyAudio.playChimeVariant?.("tibetan", { index: 1 });
+            }
+          } catch { }
+        };
         ScrollTrigger.create({
           trigger: el,
           start: "top 52%",
           end: "bottom 52%",
           onEnter: () => {
             setActiveChapter(chap.id);
-            if (chap.id === "convergence" || chap.id === "showcase") {
-              try {
-                cozyAudio.playWindChimeBreeze?.(0.5);
-              } catch { }
-            }
+            triggerChapterChime();
           },
           onEnterBack: () => {
             setActiveChapter(chap.id);
-            if (chap.id === "convergence" || chap.id === "showcase") {
-              try {
-                cozyAudio.playWindChimeBreeze?.(0.5);
-              } catch { }
-            }
+            triggerChapterChime();
           },
         });
       });
@@ -1652,13 +1667,18 @@ export default function Home() {
           </span>
         </div>
 
-        {CHAPTERS.map((chap) => {
+        {CHAPTERS.map((chap, idx) => {
           const active = activeChapter === chap.id;
           return (
             <button
               key={chap.id}
               type="button"
               onClick={() => scrollToChapter(chap.id)}
+              onMouseEnter={() => {
+                try {
+                  cozyAudio.playHarmonicPulse?.(idx);
+                } catch { }
+              }}
               className="group flex items-center gap-2.5 cursor-pointer py-0.5 focus:outline-none"
               aria-label={`Scroll to ${chap.label}`}
             >
@@ -1962,8 +1982,16 @@ export default function Home() {
                   { n: "I", title: "MedScan AI", sub: "0.9609 AUROC Ensemble" },
                   { n: "II", title: "OCULUS", sub: "Gaze & Acoustic Forensics" },
                   { n: "III", title: "Polaris", sub: "Qdrant RAG & OCR Engine" },
-                ].map((spec) => (
-                  <div key={spec.n} className="reveal-card px-4 flex flex-col items-center">
+                ].map((spec, idx) => (
+                  <div
+                    key={spec.n}
+                    onMouseEnter={() => {
+                      try {
+                        cozyAudio.playCelestaSparkle?.(idx);
+                      } catch { }
+                    }}
+                    className="reveal-card px-4 flex flex-col items-center"
+                  >
                     <span className={`${bodoni.className} italic text-lg leading-none mb-1 ${accentText}`}>
                       {spec.n}
                     </span>
@@ -2049,9 +2077,14 @@ export default function Home() {
                   { num: "01", tag: "FASTAPI · DOCKER", label: "Asynchronous ML Inference & Worker Pipelines" },
                   { num: "02", tag: "QDRANT · PGSQL", label: "Hybrid Vector Retrieval & Persistent Storage" },
                   { num: "03", tag: "REACT · GSAP", label: "Kinetic Web Interfaces & Live Observability" },
-                ].map((row) => (
+                ].map((row, idx) => (
                   <li
                     key={row.num}
+                    onMouseEnter={() => {
+                      try {
+                        cozyAudio.playKalimbaPluck?.(idx + 2, 0.62);
+                      } catch { }
+                    }}
                     className={`reveal-card group/row relative flex items-center justify-between gap-4 py-3.5 px-2 -mx-2 rounded-lg transition-colors duration-300 ${isNight ? "hover:bg-indigo-400/10" : "hover:bg-[#9b3d0b]/[0.06]"
                       }`}
                   >

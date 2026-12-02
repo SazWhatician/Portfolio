@@ -564,6 +564,7 @@ export default function ContactPage() {
      1. LIVE IST CHRONOMETER, AUDIO ENTRY & BLOB CLEANUP
      -------------------------------------------------------------------------- */
   useEffect(() => {
+    setIsMuted(Boolean(cozyAudio.isMuted));
     const updateIst = () => {
       try {
         const nowStr = new Intl.DateTimeFormat("en-GB", {
@@ -754,7 +755,7 @@ export default function ContactPage() {
     setCopiedEmail(true);
     typingEnergyRef.current = 1.1;
     try {
-      cozyAudio.playSnap?.(3, 1);
+      cozyAudio.playCelestaSparkle?.(3);
     } catch { }
 
     if (copyPulseRef.current) {
@@ -831,7 +832,7 @@ export default function ContactPage() {
       return prev.filter((f) => f.id !== idToRemove);
     });
     try {
-      cozyAudio.playClose?.();
+      cozyAudio.playSoftDismiss?.();
     } catch { }
   };
 
@@ -883,7 +884,7 @@ export default function ContactPage() {
       setIsSent(true);
 
       try {
-        cozyAudio.playFocus?.(0);
+        cozyAudio.playSuccessCadence?.();
       } catch { }
     } catch (err) {
       console.error("Submission failed:", err);
@@ -1325,7 +1326,7 @@ export default function ContactPage() {
                     setFormState({ name: "", email: "", message: "" });
                     setAttachedFiles([]);
                     try {
-                      cozyAudio.playSnap?.(1, 1);
+                      cozyAudio.playSoftDismiss?.();
                     } catch { }
                   }}
                 />
@@ -1371,7 +1372,7 @@ export default function ContactPage() {
                               setSelectedDisciplineIdx(i);
                               typingEnergyRef.current = 0.95;
                               try {
-                                cozyAudio.playHover?.(i + 4);
+                                cozyAudio.playKalimbaPluck?.(i, 0.82);
                               } catch { }
                             }}
                             className={`${jetbrains.className} relative z-10 px-3 py-1.5 sm:px-3.5 sm:py-2 rounded-full border text-[10px] sm:text-[11px] tracking-[0.04em] sm:tracking-[0.06em] transition-colors duration-300 cursor-pointer ${isSelected

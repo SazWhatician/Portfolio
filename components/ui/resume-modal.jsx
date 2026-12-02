@@ -481,7 +481,7 @@ export default function ResumeModal({
       closingRef.current = false;
       setMounted(true);
       try {
-        cozyAudio.playFocus?.();
+        cozyAudio.playCinematicReveal?.(0);
       } catch { }
     }
   }, [isOpen]);
@@ -838,7 +838,7 @@ export default function ResumeModal({
                   href={pdfUrl}
                   download="SASWAT_KUMAR_MOHANTY.pdf"
                   onMouseEnter={() => cozyAudio.playHover?.()}
-                  onClick={() => cozyAudio.playSnap?.(3, 1)}
+                  onClick={() => cozyAudio.playSuccessCadence?.()}
                   className={`group inline-flex items-center justify-center gap-2 px-4 py-3 text-[11px] font-mono uppercase tracking-[0.2em] font-medium no-underline transition-colors duration-300 ${isNight
                       ? "bg-[#dabc80] text-[#080b14] hover:bg-[#ead2a2]"
                       : "bg-[#1c1915] text-[#f7f3ea] hover:bg-black"

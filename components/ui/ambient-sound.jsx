@@ -1,15 +1,20 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Volume2, VolumeX, Music, Disc3 } from "lucide-react";
+import { Music, Disc3 } from "lucide-react";
+import { cozyAudio } from "@/lib/cozy-sound";
 
 export const TRACKS = [
-  { id: "velvet", title: "Velvet Horizon", src: "/Velvet_Horizon.mp3" },
-  { id: "unfolding", title: "The Unfolding Map", src: "/The_Unfolding_Map.mp3" },
+  { id: "velvet", title: "Velvet Horizon", src: "/Velvet_Horizon.mp3", type: "audio" },
+  { id: "unfolding", title: "The Unfolding Map", src: "/The_Unfolding_Map.mp3", type: "audio" },
+  { id: "interstellar", title: "Interstellar Horizon", preset: "interstellar_horizon", type: "sequence" },
+  { id: "odyssey", title: "Golden Odyssey", preset: "golden_odyssey", type: "sequence" },
+  { id: "nocturne", title: "Nocturne Nebula", preset: "nocturne_nebula", type: "sequence" },
+  { id: "crescendo", title: "Zimmer Crescendo", preset: "zimmer_crescendo", type: "sequence" },
 ];
 
 /**
- * AmbientSound - Audio Controller for Velvet Horizon & Ambient Soundscapes
+ * AmbientSound - Audio Controller for Velvet Horizon, Ambient MP3s & Procedural Zimmer Scores
  * Handles browser autoplay restrictions, smooth volume fading based on scroll progress:
  * - Starts at 40% volume on entry
  * - Smoothly diminishes as user scrolls down to 5% volume at the very last section
@@ -18,19 +23,39 @@ export const TRACKS = [
  */
 export default function AmbientSound({ scrollProgress = 0 }) {
   const audioRef = useRef(null);
+  const trackIdxRef = useRef(0);
+  const isMutedRef = useRef(false);
+  const pausedSeqByVisibilityRef = useRef(false);
   const [trackIdx, setTrackIdx] = useState(0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isMuted, setIsMuted] = useState(false);
   const [userInteracted, setUserInteracted] = useState(false);
   const [currentVolPercent, setCurrentVolPercent] = useState(40);
 
+  trackIdxRef.current = trackIdx;
+  isMutedRef.current = isMuted;
+
   const currentTrack = TRACKS[trackIdx];
+
+  const getLiveProgress = () =>
+    typeof window !== "undefined" && typeof window.__portfolioScrollProgress === "number"
+      ? window.__portfolioScrollProgress
+      : scrollProgress;
 
   // Compute target volume based on scroll progress:
   // Starts at 0.40 (40%) at scrollProgress = 0, decreases down to 0.05 (5%) at scrollProgress = 1.0
   const computeTargetVolume = (progress) => {
     const p = Math.max(0, Math.min(1, progress));
     return Math.max(0.05, Math.min(0.40, 0.40 - p * 0.35));
+  };
+
+  // Keep procedural chimes & Zimmer scores balanced against ambient MP3 playback
+  const computeChimeVolume = (progress, isSequence) => {
+    const mp3Target = computeTargetVolume(progress);
+    if (isSequence) {
+      return Number((0.19 + mp3Target * 0.625).toFixed(3));
+    }
+    return Number((0.36 + (0.40 - mp3Target) * 0.22).toFixed(3));
   };
 
   // Initialize Audio
@@ -100,12 +125,9 @@ export default function AmbientSound({ scrollProgress = 0 }) {
       window.removeEventListener("keydown", handleFirstGesture);
       window.removeEventListener("touchstart", handleFirstGesture);
 
-      if (audioRef.current) {
+      if (audioRef.current && TRACKS[trackIdxRef.current]?.type === "audio") {
         setUserInteracted(true);
-        const liveProgress =
-          typeof window !== "undefined" && typeof window.__portfolioScrollProgress === "number"
-            ? window.__portfolioScrollProgress
-            : scrollProgress;
+        const liveProgress = getLiveProgress();
         const target = computeTargetVolume(liveProgress);
         audioRef.current
           .play()
@@ -119,15 +141,29 @@ export default function AmbientSound({ scrollProgress = 0 }) {
 
     const handleVisibility = () => {
       const currentAudio = audioRef.current;
-      if (!currentAudio) return;
+      const activeTrack = TRACKS[trackIdxRef.current];
       if (document.hidden) {
-        if (!currentAudio.paused) {
+        if (activeTrack?.type === "sequence" && cozyAudio.isSequencePlaying) {
+          pausedSeqByVisibilityRef.current = true;
+          cozyAudio.stopMelodySequence(0.2);
+        }
+        if (currentAudio && !currentAudio.paused) {
           currentAudio._pausedByVisibility = true;
           currentAudio.pause();
         }
-      } else if (currentAudio._pausedByVisibility && !currentAudio._isMuted) {
-        currentAudio._pausedByVisibility = false;
-        currentAudio.play().catch(() => { });
+      } else {
+        if (
+          activeTrack?.type === "sequence" &&
+          pausedSeqByVisibilityRef.current &&
+          !isMutedRef.current
+        ) {
+          pausedSeqByVisibilityRef.current = false;
+          cozyAudio.setVolume(computeChimeVolume(getLiveProgress(), true));
+          cozyAudio.playMelodySequence(activeTrack.preset, { loop: true, volume: 0.78 });
+        } else if (currentAudio && currentAudio._pausedByVisibility && !currentAudio._isMuted) {
+          currentAudio._pausedByVisibility = false;
+          currentAudio.play().catch(() => { });
+        }
       }
     };
     document.addEventListener("visibilitychange", handleVisibility);
@@ -144,6 +180,10 @@ export default function AmbientSound({ scrollProgress = 0 }) {
       window.removeEventListener("keydown", handleFirstGesture);
       window.removeEventListener("wheel", handleFirstGesture);
       window.removeEventListener("touchstart", handleFirstGesture);
+      if (cozyAudio.isSequencePlaying) {
+        cozyAudio.stopMelodySequence(0.4);
+      }
+      cozyAudio.setVolume(0.42);
       audio.pause();
     };
   }, []);
@@ -153,6 +193,8 @@ export default function AmbientSound({ scrollProgress = 0 }) {
     const audio = audioRef.current;
     if (!audio) return;
 
+    const isSequence = currentTrack?.type === "sequence";
+
     if (isMuted) {
       audio._isMuted = true;
       audio.muted = true;
@@ -161,8 +203,10 @@ export default function AmbientSound({ scrollProgress = 0 }) {
       return;
     }
 
-    audio._isMuted = false;
-    audio.muted = false;
+    if (!isSequence) {
+      audio._isMuted = false;
+      audio.muted = false;
+    }
 
     let rafId = null;
     let lastPctSync = 0;
@@ -173,13 +217,14 @@ export default function AmbientSound({ scrollProgress = 0 }) {
       if (now - lastPctSync > 160) {
         lastPctSync = now;
         setCurrentVolPercent((prev) => (prev === nextPct ? prev : nextPct));
+        cozyAudio.setVolume(computeChimeVolume(progressValue, TRACKS[trackIdxRef.current]?.type === "sequence"));
       }
 
       if (rafId) cancelAnimationFrame(rafId);
       rafId = requestAnimationFrame(() => {
         rafId = null;
         const a = audioRef.current;
-        if (!a || isMuted) return;
+        if (!a || isMuted || TRACKS[trackIdxRef.current]?.type === "sequence") return;
         // Skip tiny volume deltas to keep mobile audio buffers glitch-free
         if (Math.abs(a.volume - targetVolume) >= 0.01) {
           a.volume = a.volume + (targetVolume - a.volume) * 0.35;
@@ -187,13 +232,10 @@ export default function AmbientSound({ scrollProgress = 0 }) {
       });
     };
 
-    const initialProgress =
-      typeof window !== "undefined" && typeof window.__portfolioScrollProgress === "number"
-        ? window.__portfolioScrollProgress
-        : scrollProgress;
+    const initialProgress = getLiveProgress();
     applyScrollVolume(initialProgress);
 
-    if (audio.paused && userInteracted && !isMuted && !document.hidden) {
+    if (!isSequence && audio.paused && userInteracted && !isMuted && !document.hidden) {
       audio.play().then(() => setIsPlaying(true)).catch(() => { });
     }
 
@@ -206,22 +248,41 @@ export default function AmbientSound({ scrollProgress = 0 }) {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("portfolio:scroll", onPortfolioScroll);
     };
-  }, [scrollProgress, isMuted, userInteracted]);
+  }, [scrollProgress, isMuted, userInteracted, trackIdx, currentTrack]);
 
-  // Switch Track (cycle between tracks)
+  // Switch Track (cycle between MP3 tracks and procedural Zimmer scores)
   const switchTrack = () => {
     const nextIdx = (trackIdx + 1) % TRACKS.length;
+    const nextTrack = TRACKS[nextIdx];
+    const liveProgress = getLiveProgress();
     setTrackIdx(nextIdx);
+
     const audio = audioRef.current;
+    if (nextTrack.type === "sequence") {
+      if (audio) {
+        audio._isMuted = true;
+        audio.muted = true;
+        audio.pause();
+      }
+      setUserInteracted(true);
+      setIsMuted(false);
+      setIsPlaying(true);
+      if (cozyAudio.isMuted) cozyAudio.setMuted(false);
+      cozyAudio.setVolume(computeChimeVolume(liveProgress, true));
+      cozyAudio.playMelodySequence(nextTrack.preset, { loop: true, volume: 0.78 });
+      return;
+    }
+
+    if (cozyAudio.isSequencePlaying) {
+      cozyAudio.stopMelodySequence(0.45);
+    }
+    cozyAudio.setVolume(computeChimeVolume(liveProgress, false));
+
     if (audio) {
-      const wasPlaying = !audio.paused && !isMuted;
-      audio.src = TRACKS[nextIdx].src;
+      const wasPlaying = (!audio.paused && !isMuted) || currentTrack?.type === "sequence";
+      audio.src = nextTrack.src;
       audio.currentTime = 0;
       if (wasPlaying || userInteracted) {
-        const liveProgress =
-          typeof window !== "undefined" && typeof window.__portfolioScrollProgress === "number"
-            ? window.__portfolioScrollProgress
-            : scrollProgress;
         const target = computeTargetVolume(liveProgress);
         audio._isMuted = false;
         audio.muted = false;
@@ -239,13 +300,27 @@ export default function AmbientSound({ scrollProgress = 0 }) {
 
   // Toggle Mute / Play manually
   const toggleSound = () => {
+    const liveProgress = getLiveProgress();
+
+    if (currentTrack?.type === "sequence") {
+      if (!userInteracted || isMuted || !cozyAudio.isSequencePlaying) {
+        setUserInteracted(true);
+        setIsMuted(false);
+        setIsPlaying(true);
+        if (cozyAudio.isMuted) cozyAudio.setMuted(false);
+        cozyAudio.setVolume(computeChimeVolume(liveProgress, true));
+        cozyAudio.playMelodySequence(currentTrack.preset, { loop: true, volume: 0.78 });
+      } else {
+        cozyAudio.stopMelodySequence(0.55);
+        setIsMuted(true);
+        setIsPlaying(false);
+      }
+      return;
+    }
+
     const audio = audioRef.current;
     if (!audio) return;
 
-    const liveProgress =
-      typeof window !== "undefined" && typeof window.__portfolioScrollProgress === "number"
-        ? window.__portfolioScrollProgress
-        : scrollProgress;
     const targetVolume = computeTargetVolume(liveProgress);
 
     if (!userInteracted) {
@@ -327,7 +402,7 @@ export default function AmbientSound({ scrollProgress = 0 }) {
       <audio
         ref={audioRef}
         id="ambientAudio"
-        src={currentTrack.src}
+        src={currentTrack.src || TRACKS[0].src}
         loop
         preload="auto"
       />

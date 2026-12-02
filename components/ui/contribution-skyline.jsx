@@ -466,7 +466,7 @@ export default function ContributionSkyline({
   const [innerView, setInnerView] = React.useState(defaultView);
   const view = viewProp ?? innerView;
   const setView = (v) => {
-    cozyAudio?.playSnap?.(v === "3d" ? 4 : 1, 1);
+    cozyAudio?.playKalimbaPluck?.(v === "3d" ? 5 : 2, 0.85);
     if (viewProp === undefined) setInnerView(v);
     onViewChange?.(v);
   };
@@ -1113,6 +1113,7 @@ export default function ContributionSkyline({
         pinned = -1;
         hovered = -1;
         refreshActive();
+        cozyAudio?.playSoftDismiss?.();
         return;
       }
       let i = pinned >= 0 ? pinned : activeIdx >= 0 ? activeIdx : n - 1;
@@ -1134,7 +1135,7 @@ export default function ContributionSkyline({
       pinned = i;
       hovered = -1;
       refreshActive();
-      cozyAudio?.playSnap?.(i % 8, 1);
+      cozyAudio?.playHarmonicPulse?.(i);
       cfg.current.setAnnounce(cfg.current.describe(i));
     };
 
@@ -1534,7 +1535,7 @@ export default function ContributionSkyline({
                   onFocus={() => setLegendLevel(i)}
                   onBlur={() => setLegendLevel(-1)}
                   onClick={() => {
-                    cozyAudio?.playSnap?.(i + 1, 1);
+                    cozyAudio?.playKalimbaPluck?.(i + 2, 0.8);
                     setLegendLevel((l) => (l === i ? -1 : i));
                   }}
                   className="h-[11px] w-[11px] cursor-pointer rounded-[2px] border-0 p-0 transition-[background-color,transform] duration-300 hover:scale-125 focus-visible:outline-2 focus-visible:outline-offset-1 motion-reduce:transition-none"

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import GlassCarousel from "@/components/ui/glass-carousel";
 import FramelessNav from "@/components/ui/frameless-nav";
 import ArchitecturalGrid from "@/components/ui/architectural-grid";
@@ -76,6 +76,10 @@ export default function ProjectsPage() {
   const [isMuted, setIsMuted] = useState(false);
   const [isCardFocused, setIsCardFocused] = useState(false);
   const { isNight, toggleTheme, systemTheme } = useThemeMode();
+
+  useEffect(() => {
+    setIsMuted(Boolean(cozyAudio.isMuted));
+  }, []);
 
   const toggleSound = () => {
     const muted = cozyAudio.toggleMute();

@@ -1031,7 +1031,15 @@ export default function AboutPage() {
   const scrollToChapter = (id) => {
     const el = document.querySelector(`[data-chapter="${id}"]`);
     if (!el) return;
-    cozyAudio.playSnap(Number(id), 1);
+    try {
+      cozyAudio.playHarpGlissando?.({
+        direction: 1,
+        count: 5,
+        startIndex: Math.max(2, Number(id) + 2),
+        velocity: 0.6,
+        spread: 0.044,
+      });
+    } catch {}
     const top = el.getBoundingClientRect().top + window.scrollY - (id === "05" ? 0 : 88);
     window.scrollTo({ top, behavior: "smooth" });
   };
@@ -1067,8 +1075,9 @@ export default function AboutPage() {
     });
   };
 
-  // Play serene entry chime on mount
+  // Play serene entry chime on mount & sync initial mute state
   useEffect(() => {
+    setIsMuted(Boolean(cozyAudio.isMuted));
     const timer = setTimeout(() => {
       try {
         cozyAudio.playEntry?.();
@@ -1077,14 +1086,17 @@ export default function AboutPage() {
     return () => clearTimeout(timer);
   }, []);
 
-  // Sync document overscroll background cleanly when fully engulfed or night mode
+  // Sync Day / Night Scale with Audio Palette & document overscroll background cleanly
   useEffect(() => {
+    try {
+      cozyAudio.setTheme?.(isNight || isEngulfed ? "night" : systemTheme);
+    } catch {}
     const prevBg = document.documentElement.style.backgroundColor;
     document.documentElement.style.backgroundColor = isNight || isEngulfed ? "#060a17" : "#ffffff";
     return () => {
       document.documentElement.style.backgroundColor = prevBg;
     };
-  }, [isNight, isEngulfed]);
+  }, [isNight, isEngulfed, systemTheme]);
 
   // Header live acoustic equalizer bars
   useEffect(() => {
@@ -1383,7 +1395,7 @@ export default function AboutPage() {
             setIsEngulfed((prev) => {
               if (!prev && willEngulf) {
                 try {
-                  cozyAudio.playPortalWarp?.(4);
+                  cozyAudio.playSingingBowl?.(0);
                 } catch {}
               }
               return willEngulf;
@@ -1809,11 +1821,16 @@ export default function AboutPage() {
                 onMouseEnter={() => {
                   setHoveredDiscipline(idx);
                   try {
-                    if (item.diagram === "acoustics") {
-                      cozyAudio.playWindChimeBreeze?.(0.7);
-                    } else {
-                      cozyAudio.playSnap?.(idx, 1);
-                    }
+                    const variantByDiagram = {
+                      spatial: "interstellar",
+                      kinetic: "celestial",
+                      acoustics: "aurora",
+                      systems: "kalimba",
+                    };
+                    cozyAudio.playChimeVariant?.(variantByDiagram[item.diagram] || "celestial", {
+                      index: idx,
+                      intensity: 0.72,
+                    });
                   } catch {}
                 }}
                 onMouseLeave={() => setHoveredDiscipline(null)}
@@ -1945,9 +1962,15 @@ export default function AboutPage() {
                     if (isCurtainOpen) {
                       setActiveChronoIdx(null);
                       handleRowLeave(e);
+                      try {
+                        cozyAudio.playSoftDismiss?.();
+                      } catch {}
                     } else {
                       setActiveChronoIdx(index);
                       handleRowEnter(e);
+                      try {
+                        cozyAudio.playKalimbaPluck?.(index, 0.78);
+                      } catch {}
                     }
                   }}
                   className="chrono-row group relative overflow-hidden py-8 sm:py-10 grid grid-cols-1 md:grid-cols-12 gap-6 items-start px-5 rounded-xl cursor-pointer"

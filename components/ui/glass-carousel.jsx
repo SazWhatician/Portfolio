@@ -690,7 +690,7 @@ export function GlassCarousel({
         }
         setRevealed(true);
         try {
-          cozyAudio.playSnap(2, 1);
+          cozyAudio.playCelestaSparkle?.(c.k);
         } catch {}
         wake();
       }, revealDelayMs);
