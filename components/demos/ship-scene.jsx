@@ -377,12 +377,12 @@ export default function ShipScene({
           }
         });
 
-        // Pre-warm render frame so WebGL shaders compile before loader reveal
-        try {
-          if (!document.hidden) {
-        renderer.render(scene, camera);
-      }
-        } catch {}
+        // Pre-warm shaders once loader starts dismissing (avoid stealing GPU while intro S plays)
+        if (!window.__loaderActive || window.__loaderDismissed) {
+          try {
+            if (!document.hidden) renderer.render(scene, camera);
+          } catch {}
+        }
 
         setLoading(false);
         onLoaded?.();
@@ -540,9 +540,34 @@ export default function ShipScene({
     };
     window.addEventListener("keydown", handleKeyDown, true);
 
-    // 14. Render Loop with Smooth Atmospheric Lerping
+    // 14. Render Loop with Smooth Atmospheric Lerping (zero per-frame heap allocations; paused while opaque loader covers screen)
+    const scratchColor = new THREE.Color();
+    const scratchPos = new THREE.Vector3();
+    let isDisposed = false;
+
+    const shouldPauseRender = () =>
+      isDisposed ||
+      document.hidden ||
+      (typeof window !== "undefined" && window.__loaderActive && !window.__loaderDismissed);
+
+    const wakeRender = () => {
+      if (!animationFrameId && !shouldPauseRender()) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    };
+
+    const handleLoaderDismiss = () => wakeRender();
+    const handleVisibility = () => {
+      if (!document.hidden) wakeRender();
+    };
+    window.addEventListener("glass-loader:dismissing", handleLoaderDismiss);
+    document.addEventListener("visibilitychange", handleVisibility);
+
     const render = () => {
+      animationFrameId = 0;
+      if (shouldPauseRender()) return;
       animationFrameId = requestAnimationFrame(render);
+
       const elapsedTime = clock.getElapsedTime();
 
       // Smooth scroll interpolation
@@ -557,39 +582,40 @@ export default function ShipScene({
       const lerpSpeed = 0.045; // Smooth cinematic transition speed
 
       // 1. Fog Lerp
-      currentFogColor.lerp(new THREE.Color(targetTheme.fogColor), lerpSpeed);
+      currentFogColor.lerp(scratchColor.set(targetTheme.fogColor), lerpSpeed);
       scene.fog.color.copy(currentFogColor);
       scene.fog.near += (targetTheme.fogNear - scene.fog.near) * lerpSpeed;
       scene.fog.far += (targetTheme.fogFar - scene.fog.far) * lerpSpeed;
 
       // 2. Ambient Light Lerp
-      currentAmbientColor.lerp(new THREE.Color(targetTheme.ambientColor), lerpSpeed);
+      currentAmbientColor.lerp(scratchColor.set(targetTheme.ambientColor), lerpSpeed);
       currentAmbientIntensity += (targetTheme.ambientIntensity - currentAmbientIntensity) * lerpSpeed;
       ambientLight.color.copy(currentAmbientColor);
       ambientLight.intensity = currentAmbientIntensity;
 
       // 3. Direct Sun / Moon Light Lerp
-      currentSunColor.lerp(new THREE.Color(targetTheme.sunColor), lerpSpeed);
+      currentSunColor.lerp(scratchColor.set(targetTheme.sunColor), lerpSpeed);
       currentSunIntensity += (targetTheme.sunIntensity - currentSunIntensity) * lerpSpeed;
-      currentSunPos.lerp(new THREE.Vector3(...targetTheme.sunPos), lerpSpeed);
+      scratchPos.set(targetTheme.sunPos[0], targetTheme.sunPos[1], targetTheme.sunPos[2]);
+      currentSunPos.lerp(scratchPos, lerpSpeed);
       sunLight.color.copy(currentSunColor);
       sunLight.intensity = currentSunIntensity;
       sunLight.position.copy(currentSunPos);
 
       // 4. Sky Fill Light Lerp
-      currentSkyFillColor.lerp(new THREE.Color(targetTheme.skyFillColor), lerpSpeed);
+      currentSkyFillColor.lerp(scratchColor.set(targetTheme.skyFillColor), lerpSpeed);
       currentSkyFillIntensity += (targetTheme.skyFillIntensity - currentSkyFillIntensity) * lerpSpeed;
       skyFill.color.copy(currentSkyFillColor);
       skyFill.intensity = currentSkyFillIntensity;
 
       // 5. Cloud Under-Bounce Light Lerp
-      currentCloudBounceColor.lerp(new THREE.Color(targetTheme.cloudBounceColor), lerpSpeed);
+      currentCloudBounceColor.lerp(scratchColor.set(targetTheme.cloudBounceColor), lerpSpeed);
       currentCloudBounceIntensity += (targetTheme.cloudBounceIntensity - currentCloudBounceIntensity) * lerpSpeed;
       warmCloudBounce.color.copy(currentCloudBounceColor);
       warmCloudBounce.intensity = currentCloudBounceIntensity;
 
       // 6. Horizon Backlight Lerp
-      currentHorizonColor.lerp(new THREE.Color(targetTheme.horizonColor), lerpSpeed);
+      currentHorizonColor.lerp(scratchColor.set(targetTheme.horizonColor), lerpSpeed);
       currentHorizonIntensity += (targetTheme.horizonIntensity - currentHorizonIntensity) * lerpSpeed;
       horizonSunsetBacklight.color.copy(currentHorizonColor);
       horizonSunsetBacklight.intensity = currentHorizonIntensity;
@@ -599,13 +625,13 @@ export default function ShipScene({
       renderer.toneMappingExposure = currentExposure;
 
       // 8. Stardust Motes Lerp
-      currentMoteColor.lerp(new THREE.Color(targetTheme.moteColor), lerpSpeed);
+      currentMoteColor.lerp(scratchColor.set(targetTheme.moteColor), lerpSpeed);
       moteMaterial.color.copy(currentMoteColor);
       moteMaterial.opacity += (targetTheme.moteOpacity - moteMaterial.opacity) * lerpSpeed;
 
       // 9. Model & Cloud Materials Emissive Lerp
-      currentShipEmissive.lerp(new THREE.Color(targetTheme.shipEmissive), lerpSpeed);
-      currentCloudEmissive.lerp(new THREE.Color(targetTheme.cloudEmissive), lerpSpeed);
+      currentShipEmissive.lerp(scratchColor.set(targetTheme.shipEmissive), lerpSpeed);
+      currentCloudEmissive.lerp(scratchColor.set(targetTheme.cloudEmissive), lerpSpeed);
 
       for (let i = 0; i < shipMaterials.length; i++) {
         shipMaterials[i].emissive.copy(currentShipEmissive);
@@ -617,11 +643,11 @@ export default function ShipScene({
       // 10. Dynamic Sky Gradient Canvas Update (Only repaints while colors are interpolating)
       let skyNeedsUpdate = false;
       for (let i = 0; i < currentSkyStops.length; i++) {
-        const targetColor = new THREE.Color(targetTheme.skyStops[i].color);
+        scratchColor.set(targetTheme.skyStops[i].color);
         const cur = currentSkyStops[i].color;
-        const diff = Math.abs(cur.r - targetColor.r) + Math.abs(cur.g - targetColor.g) + Math.abs(cur.b - targetColor.b);
+        const diff = Math.abs(cur.r - scratchColor.r) + Math.abs(cur.g - scratchColor.g) + Math.abs(cur.b - scratchColor.b);
         if (diff > 0.001) {
-          cur.lerp(targetColor, lerpSpeed);
+          cur.lerp(scratchColor, lerpSpeed);
           skyNeedsUpdate = true;
         }
       }
@@ -683,11 +709,14 @@ export default function ShipScene({
       }
     };
 
-    render();
+    wakeRender();
 
     return () => {
+      isDisposed = true;
       clearTimeout(safetyTimer);
       cancelAnimationFrame(animationFrameId);
+      window.removeEventListener("glass-loader:dismissing", handleLoaderDismiss);
+      document.removeEventListener("visibilitychange", handleVisibility);
       window.removeEventListener("keydown", handleKeyDown, true);
       window.removeEventListener("mousemove", handleMouseMove);
       window.removeEventListener("resize", handleResize);

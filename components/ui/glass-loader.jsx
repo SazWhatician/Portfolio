@@ -30,15 +30,17 @@ export function GlassLoader({
       isDoneRef.current = true;
       setIsDone(true);
       if (typeof window !== "undefined") {
+        window.__loaderActive = false;
         window.__loaderDismissed = true;
         window.__lastDismissReason = reason;
+        window.dispatchEvent(new CustomEvent("glass-loader:dismissing"));
       }
       try {
         cozyAudio.playClose?.();
       } catch {}
       setTimeout(() => {
         onComplete?.();
-      }, 750);
+      }, 650);
     },
     [onComplete]
   );
@@ -52,6 +54,10 @@ export function GlassLoader({
 
   useEffect(() => {
     setMounted(true);
+    if (typeof window !== "undefined") {
+      window.__loaderActive = true;
+      window.__loaderDismissed = false;
+    }
 
     const isMobile = detectMobileDevice();
     let noticeTimer = null;
@@ -106,6 +112,11 @@ export function GlassLoader({
       clearTimeout(fallbackTimer);
       window.removeEventListener("ship-scene:loaded", handleShipLoaded);
       window.removeEventListener("keydown", handleKeyDown);
+      if (typeof window !== "undefined") {
+        window.__loaderActive = false;
+        window.__loaderDismissed = true;
+        window.dispatchEvent(new CustomEvent("glass-loader:dismissing"));
+      }
     };
   }, [autoDismissDuration, handleDismiss]);
 
@@ -212,9 +223,8 @@ export function GlassLoader({
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            scale: 1.02,
-            filter: "blur(12px)",
-            transition: { duration: 0.75, ease: [0.16, 1, 0.3, 1] },
+            scale: 1.015,
+            transition: { duration: 0.65, ease: [0.16, 1, 0.3, 1] },
           }}
           onClick={handleOverlayClick}
           style={{ backgroundColor: "#ffffff" }}

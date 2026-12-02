@@ -81,9 +81,9 @@ const LOOKS = {
 }
 
 /* ------------------------------------------------------------------ *
- * Logo → texture + signed distance field
+ * Logo → texture + signed distance field (512px cuts JS EDT CPU cost 4x with crisp SDF interpolation)
  * ------------------------------------------------------------------ */
-const TEX = 1024 // logo texture size
+const TEX = 512 // logo texture size
 const BOX = 0.75 // share of the texture the logo fills (the rest is room for the SDF)
 
 function loadImage(src) {
@@ -246,7 +246,7 @@ const VERT = `#version 300 es
 in vec2 aPos;
 void main() { gl_Position = vec4(aPos, 0.0, 1.0); }`
 
-const FRAG = `#version 300 es
+const buildFragShader = (samples = 10) => `#version 300 es
 precision highp float;
 out vec4 outColor;
 
@@ -326,11 +326,7 @@ vec4 logoAt(vec2 q, float blur, float aa) {
   if (uUseColor > 0.5) {
     float lod = log2(max(1.0, w * k * uTexSize));
     vec4 c0 = textureLod(uCol, uv, lod);
-    vec4 c1 = textureLod(uCol, uv, lod + 3.0);
-    vec4 c2 = textureLod(uCol, uv, 7.0);
-    c = c2.rgb / max(c2.a, 1e-4);
-    c = mix(c, c1.rgb / max(c1.a, 1e-4), smoothstep(0.0, 0.06, c1.a));
-    c = mix(c, c0.rgb / max(c0.a, 1e-4), smoothstep(0.02, 0.3, c0.a));
+    c = c0.rgb / max(c0.a, 0.015);
   }
   return vec4(c, a);
 }
@@ -444,8 +440,9 @@ void main() {
     float streak = 0.35 * uStreak * bw * mix(0.15, 1.0, cornerW) * pow(1.0 - xf, 1.5) * uOptics;
     vec2 tangent = vec2(-nOut.y, nOut.x);
     vec3 acc = vec3(0.0), wsum = vec3(0.0);
-    for (int i = 0; i < 20; i++) {
-      float lam = (float(i) + 0.5) / 20.0;
+    const int DISP_SAMPLES = ${samples};
+    for (int i = 0; i < DISP_SAMPLES; i++) {
+      float lam = (float(i) + 0.5) / float(DISP_SAMPLES);
       float c = uDisp * (1.0 - 2.0 * lam);
       vec2 along = tangent * (streak * 2.0 * (fract(float(i) * 0.618034 + 0.31) - 0.5));
       float cf = uDisp * (1.0 - 2.0 * lam) * (lam > 0.5 ? 1.0 : 0.5);
@@ -515,8 +512,15 @@ void main() {
  * Renderer
  * ------------------------------------------------------------------ */
 function createRenderer(canvas) {
-  const gl = canvas.getContext("webgl2", { antialias: false, premultipliedAlpha: false })
+  const gl = canvas.getContext("webgl2", {
+    antialias: false,
+    premultipliedAlpha: false,
+    powerPreference: "high-performance",
+  })
   if (!gl) return null
+  const isLowPowerGpu =
+    window.matchMedia?.("(pointer: coarse)")?.matches || window.innerWidth < 768
+  const fragSrc = buildFragShader(isLowPowerGpu ? 7 : 10)
   const compile = (type, src) => {
     const sh = gl.createShader(type)
     gl.shaderSource(sh, src)
@@ -526,7 +530,7 @@ function createRenderer(canvas) {
   }
   const prog = gl.createProgram()
   gl.attachShader(prog, compile(gl.VERTEX_SHADER, VERT))
-  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, FRAG))
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fragSrc))
   gl.linkProgram(prog)
   if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog) || "program")
   gl.useProgram(prog)
@@ -870,12 +874,19 @@ function startEngine(wrap, live) {
   let lost = false
   let raf = 0
   let last = 0
+  let warmFrame = true
   let hasTriggeredComplete = false
+  const isCoarseDevice =
+    window.matchMedia?.("(pointer: coarse)")?.matches || window.innerWidth < 768
 
   function tick(now) {
     raf = 0
-    const dt = Math.min(0.1, (now - last) / 1000)
+    if (document.hidden) return
+    const rawDt = Math.max(0, (now - last) / 1000)
     last = now
+    // Skip advancing animation clock on the very first shader warmup frame so intro never jumps
+    const dt = warmFrame ? 0 : Math.min(0.05, rawDt)
+    warmFrame = false
     const { settings: P, loop, speed, time: fixed, onComplete } = live.current
     const end = endOf(P)
     if (fixed !== undefined) {
@@ -908,7 +919,8 @@ function startEngine(wrap, live) {
       }
     }
     if (dirty && logo && renderer && !lost) {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2)
+      const maxDpr = isCoarseDevice ? 1.25 : 1.5
+      const dpr = Math.min(window.devicePixelRatio || 1, maxDpr)
       const cw = canvas.clientWidth
       const ch = canvas.clientHeight
       const w = Math.max(1, Math.round(cw * dpr))
@@ -972,6 +984,7 @@ function startEngine(wrap, live) {
         playing = true
         pauseLeft = 0
         outro = 0
+        warmFrame = true
       }
       dirty = true
       kick()
@@ -981,6 +994,7 @@ function startEngine(wrap, live) {
       playing = true
       pauseLeft = 0
       outro = 0
+      warmFrame = true
       hasTriggeredComplete = false
       dirty = true
       kick()
