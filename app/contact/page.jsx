@@ -868,7 +868,7 @@ export default function ContactPage() {
 
       const data = await res.json();
 
-      if (!res.ok) {
+      if (!res.ok || !data.delivered) {
         throw new Error(data.error || "Failed to transmit message.");
       }
 
