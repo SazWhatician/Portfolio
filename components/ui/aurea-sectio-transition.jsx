@@ -1122,10 +1122,11 @@ export default function AureaSectioTransition() {
       if (!anchor) return;
       const rawHref = anchor.getAttribute("href");
       if (!rawHref || rawHref.startsWith("#") || rawHref.startsWith("mailto:") || rawHref.startsWith("tel:")) return;
+      if (anchor.hasAttribute("download") || anchor.target === "_blank" || anchor.hasAttribute("data-transition-ignore")) return;
 
       try {
         const url = new URL(anchor.href, window.location.href);
-        if (url.origin !== window.location.origin) return;
+        if (url.origin !== window.location.origin || /\.[a-z0-9]+$/i.test(url.pathname)) return;
         const key = url.pathname + url.search;
         if (!prefetchedRef.current.has(key)) {
           prefetchedRef.current.add(key);
