@@ -1,12 +1,7 @@
-import dynamic from "next/dynamic";
 import "./globals.css";
 import "@/components/ui/glass-carousel-utils/glass-carousel.css";
 import "@/components/ui/GlassSurface.css";
-
-const AureaSectioTransition = dynamic(
-  () => import("@/components/ui/aurea-sectio-transition"),
-  { ssr: false }
-);
+import AureaSectioTransition from "@/components/ui/aurea-sectio-transition";
 
 export const viewport = {
   width: "device-width",
